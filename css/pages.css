@@ -412,7 +412,6 @@
 .gc-lead{ font-weight:700; color:var(--text); }
 .giftcards-list strong{ font-weight:700; }
 .workshops-actions{ display:flex; flex-wrap:wrap; gap:12px; align-items:center; }
-.pill-btn.workshops-calendar-btn{ font-family:inherit; }
 
 /* schede delle masterclass: righe di dettaglio e selettore partecipanti */
 .mc-line{ margin:0 0 8px; }
@@ -420,66 +419,3 @@
 .mc-persons{ font-weight:700; }
 .mc-persons select, .mc-persons input{ font-weight:400; }
 .mc-price{ font-size:1.05em; }
-
-/* ─────────────────────────────────────────────
-   Finestra di prenotazione con calendario
-──────────────────────────────────────────────*/
-.booking-modal{ z-index:2100; }   /* sopra la barra fissa (2000) */
-.booking-dialog{ max-width:520px; }
-.booking-dialog .modal-body{ background:#fff; }
-.bk-body{ padding:18px 20px 22px; }
-.bk-label{ margin:0 0 8px; font-weight:700; }
-.bk-chips{ display:flex; gap:8px; flex-wrap:wrap; }
-.bk-chip{
-  padding:9px 16px; border:1px solid var(--btn-primary); border-radius:12px;
-  background:#fff; color:var(--btn-primary); font:inherit; cursor:pointer; transition:background .2s ease;
-}
-.bk-chip:hover{ background:#fef2f2; }
-.bk-chip.is-sel{ background:var(--btn-primary); color:#fff; }
-.bk-meta{ margin:12px 0 4px; color:var(--muted); font-size:.95em; line-height:1.5; }
-.bk-step{ font-family:var(--font-text); font-size:1em; font-weight:700; margin:20px 0 10px; color:var(--text); }
-.bk-cal{ border:1px solid var(--border); border-radius:14px; padding:12px; background:#fff; }
-.bk-cal-head{ display:flex; align-items:center; justify-content:space-between; margin-bottom:8px; }
-.bk-nav{
-  width:34px; height:34px; border:0; border-radius:50%; background:#f6f1ee; color:var(--text);
-  font-size:20px; line-height:1; cursor:pointer;
-}
-.bk-nav:disabled{ opacity:.35; cursor:default; }
-.bk-grid{ display:grid; grid-template-columns:repeat(7,1fr); gap:6px; }
-.bk-wd{ text-align:center; font-size:.8em; color:var(--muted); padding:4px 0; text-transform:uppercase; }
-.bk-day{
-  height:38px; border:0; border-radius:10px; background:transparent; color:#b9b3b0;
-  font:inherit; font-size:.95em; cursor:default; padding:0;
-}
-.bk-day.is-avail{ background:#f4ece8; color:var(--btn-primary); font-weight:700; cursor:pointer; transition:background .15s ease; }
-.bk-day.is-avail:hover{ background:#ead9d3; }
-.bk-day.is-sel{ background:var(--btn-primary); color:#fff; }
-.bk-empty{ display:block; }
-.bk-legend{ display:flex; flex-wrap:wrap; gap:12px; margin-top:10px; font-size:.8em; color:var(--muted); }
-.bk-legend span{ display:inline-flex; align-items:center; gap:6px; }
-.bk-dot{ width:10px; height:10px; border-radius:50%; background:#d9d4d1; display:inline-block; }
-.bk-dot.is-avail{ background:#e3cfc8; }
-.bk-dot.is-sel{ background:var(--btn-primary); }
-.bk-slot{
-  display:flex; flex-direction:column; gap:2px; padding:12px 14px; border:1px solid var(--btn-primary);
-  border-radius:12px; background:#fdf6f4; color:var(--btn-primary); font-weight:700;
-}
-.bk-slot small{ font-weight:400; color:var(--muted); }
-.bk-hint{ margin:0; color:var(--muted); font-size:.95em; }
-.bk-persons{ display:flex; align-items:center; justify-content:space-between; gap:12px; }
-.bk-persons small{ display:block; color:var(--muted); font-size:.8em; }
-.bk-stepper{ display:inline-flex; align-items:center; gap:10px; }
-.bk-stepper button{
-  width:34px; height:34px; border:1px solid var(--border); border-radius:50%; background:#fff;
-  font-size:18px; line-height:1; cursor:pointer;
-}
-.bk-stepper button:disabled{ opacity:.35; cursor:default; }
-.bk-stepper output{ min-width:1.5em; text-align:center; font-weight:700; }
-.bk-total{
-  display:flex; align-items:baseline; justify-content:space-between; margin:16px 0 14px;
-  padding-top:14px; border-top:1px solid var(--border);
-}
-.bk-total strong{ font-size:1.5em; color:var(--btn-primary); }
-.bk-go{ display:block; text-align:center; text-decoration:none; width:100%; }
-.bk-go.is-off{ opacity:.45; pointer-events:none; }
-.bk-note{ margin:10px 0 0; text-align:center; color:var(--muted); font-size:.85em; }

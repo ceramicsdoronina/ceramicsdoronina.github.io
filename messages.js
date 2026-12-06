@@ -78,7 +78,6 @@ const messages = {
       farewell: "До встречи в творческой студии Ceramics’ Doronina!",
       details: "Подробнее",
       cta: "Написать",
-      calendarBtn: "Забронировать по календарю",
       noEvents: "Сейчас дат в расписании нет — напишите мне, и мы договоримся о занятии."
     },
     masterclass: {
@@ -120,29 +119,6 @@ const messages = {
       details: "Подробнее",
       modalTitle: "Подарочный сертификат",
       cta: "Написать"
-    },
-    booking: {
-      title: "Бронирование мастер-класса",
-      chooseWorkshop: "Выберите мастер-класс",
-      hand: "Ручная лепка",
-      wheel: "Гончарный круг",
-      meta: "{price} / человек · 2 часа 15 минут",
-      step1: "1. Выберите дату",
-      step2: "2. Выберите время",
-      step3: "3. Количество участников",
-      slotGroup: "Групповой мастер-класс",
-      avail: "Доступно",
-      selected: "Выбрано",
-      unavailable: "Недоступно",
-      pickDate: "Выберите дату, чтобы увидеть время.",
-      persons: "Участники",
-      total: "Общая стоимость",
-      includes: "Материалы, глазуровка и обжиги включены",
-      proceed: "Продолжить в WhatsApp",
-      note: "Я отвечу вам в WhatsApp, чтобы подтвердить бронирование.",
-      prev: "Предыдущий месяц",
-      next: "Следующий месяц",
-      msg: "Здравствуйте, Анна! Хочу забронировать мастер-класс «{name}» на {date} в {time}, участников: {n} (итого {total})."
     },
     status: {
       sold: "Продано"
@@ -297,7 +273,6 @@ const messages = {
       farewell: "A presto nello studio creativo Ceramics’ Doronina!",
       details: "Dettagli",
       cta: "Scrivimi",
-      calendarBtn: "Prenota con il calendario",
       noEvents: "Al momento non ci sono date in programma: scrivimi per organizzarne una."
     },
     masterclass: {
@@ -339,29 +314,6 @@ const messages = {
       details: "Dettagli",
       modalTitle: "Carte regalo",
       cta: "Scrivimi"
-    },
-    booking: {
-      title: "Prenotazione masterclass",
-      chooseWorkshop: "Scegli la masterclass",
-      hand: "Modellazione a mano",
-      wheel: "Tornio",
-      meta: "{price} / persona · 2 ore e 15 minuti",
-      step1: "1. Scegli la data",
-      step2: "2. Scegli l’orario",
-      step3: "3. Numero di partecipanti",
-      slotGroup: "Masterclass di gruppo",
-      avail: "Disponibile",
-      selected: "Scelta",
-      unavailable: "Non disponibile",
-      pickDate: "Scegli una data per vedere l’orario.",
-      persons: "Partecipanti",
-      total: "Costo totale",
-      includes: "Materiali, smaltatura e cotture inclusi",
-      proceed: "Continua su WhatsApp",
-      note: "Ti risponderò su WhatsApp per confermare la prenotazione.",
-      prev: "Mese precedente",
-      next: "Mese successivo",
-      msg: "Ciao Anna! Vorrei prenotare la masterclass «{name}» per {date} alle {time}, partecipanti: {n} (totale {total})."
     },
     status: {
       sold: "Venduto"
@@ -516,7 +468,6 @@ const messages = {
       farewell: "See you at the creative studio Ceramics’ Doronina!",
       details: "Details",
       cta: "Write me",
-      calendarBtn: "Book with the calendar",
       noEvents: "No dates scheduled right now, write to me to arrange one."
     },
     masterclass: {
@@ -558,29 +509,6 @@ const messages = {
       details: "Details",
       modalTitle: "Gift Card",
       cta: "Write me"
-    },
-    booking: {
-      title: "Masterclass booking",
-      chooseWorkshop: "Choose the masterclass",
-      hand: "Hand-building",
-      wheel: "Pottery wheel",
-      meta: "{price} / person · 2 hours 15 minutes",
-      step1: "1. Choose a date",
-      step2: "2. Choose a time",
-      step3: "3. Number of participants",
-      slotGroup: "Group masterclass",
-      avail: "Available",
-      selected: "Selected",
-      unavailable: "Unavailable",
-      pickDate: "Choose a date to see the time.",
-      persons: "Participants",
-      total: "Total cost",
-      includes: "Materials, glazing and firings included",
-      proceed: "Continue on WhatsApp",
-      note: "I will reply on WhatsApp to confirm your booking.",
-      prev: "Previous month",
-      next: "Next month",
-      msg: "Hello Anna! I would like to book the masterclass “{name}” on {date} at {time}, participants: {n} (total {total})."
     },
     status: {
       sold: "Sold out"
