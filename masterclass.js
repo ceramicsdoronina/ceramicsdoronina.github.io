@@ -199,8 +199,6 @@
     { kind: "sh", name: "stdHandName", short: "stdHandShort", img: "handbuilding.jpg" },
     { kind: "sw", name: "stdWheelName", short: "stdWheelShort", img: "wheel.jpg" }
   ];
-  // data scelta per tipo: sopravvive ai re-render (cambio lingua, dati live arrivati dopo)
-  const selectedStd = {};
 
   function stdMsg(lang, key) {
     const all = window.CD && CD.i18n && CD.i18n.messages ? CD.i18n.messages : null;
@@ -230,16 +228,100 @@
     });
   }
 
-  // Parte "prenota" della scheda del tipo: persone, totale, posti liberi e pulsante per la sessione scelta.
-  function fillStandardBook(card, id, lang) {
-    const box = card.querySelector("[data-std-book]");
-    const p = window.CD?.shop?.products?.[id];
-    if (!box || !p) return;
+  // Calendario (mese) con i giorni prenotabili, orari del giorno scelto, poi persone e pulsante "Prenota".
+  // Stato scelto (giorno, mese mostrato, sessione) conservato fra i re-render (cambio lingua, dati live in ritardo).
+  const stdState = { day: "", month: "", id: "" };
+  let stdSessions = [];
+
+  const pad2 = (n) => String(n).padStart(2, "0");
+
+  function stdIntl(lang, opts, y, m, d) {
+    try { return new Intl.DateTimeFormat(lang, Object.assign({ timeZone: "UTC" }, opts)).format(new Date(Date.UTC(y, m - 1, d, 12))); }
+    catch (e) { return ""; }
+  }
+
+  function monthGridHtml(lang, esc, days, month) {
+    const [y, m] = month.split("-").map(Number);
+    const lead = (new Date(Date.UTC(y, m - 1, 1, 12)).getUTCDay() + 6) % 7;   // lunedi' = 0
+    const count = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    // 2024-01-01 e' un lunedi'
+    const head = Array.from({ length: 7 }, (_, i) => `<span class="std-wd">${esc(stdIntl(lang, { weekday: "short" }, 2024, 1, 1 + i))}</span>`).join("");
+    let cells = "";
+    for (let i = 0; i < lead; i++) cells += `<span class="std-day std-day--empty"></span>`;
+    for (let d = 1; d <= count; d++) {
+      const iso = `${y}-${pad2(m)}-${pad2(d)}`;
+      const info = days.get(iso);
+      if (info && info.open) {
+        cells += `<button type="button" class="std-day std-day--avail${iso === stdState.day ? " is-sel" : ""}" data-std-day="${iso}" aria-pressed="${iso === stdState.day}">${d}</button>`;
+      } else {
+        cells += `<span class="std-day">${d}</span>`;
+      }
+    }
+    return `<div class="std-grid7">${head}${cells}</div>`;
+  }
+
+  function drawStandard(lang) {
+    const grid = document.getElementById("standard-grid");
+    if (!grid) return;
     const esc = CD.util.escapeHtml;
     const tr = (key) => (window.CD?.i18n?.t?.(key, lang)) || "";
-    const canBuy = !!(window.CD?.shop?.addProduct && !p.sold && CD.cart.personsCap(p));
-    box.innerHTML = seatsHtml({}, p, lang, esc) + bookingHtml(p, lang, esc, "s") +
-      (canBuy ? `<div class="card-actions"><button class="card-btn primary" type="button" data-add-to-cart="${esc(p.id)}">${esc(tr("masterclass.book") || "Prenota")}</button></div>` : "");
+    // giorni con sessioni (open = almeno una con posti liberi)
+    const days = new Map();
+    stdSessions.forEach((s) => {
+      const d = days.get(s.date) || { open: false, list: [] };
+      d.list.push(s);
+      if (s.seatsFree > 0) d.open = true;
+      days.set(s.date, d);
+    });
+    const openDays = [...days.keys()].filter((k) => days.get(k).open).sort();
+    if (!days.has(stdState.day) || !days.get(stdState.day).open) stdState.day = openDays[0] || "";
+    const months = [...new Set(openDays.map((k) => k.slice(0, 7)))];
+    if (!stdState.month || !months.includes(stdState.month)) stdState.month = (stdState.day || openDays[0] || "").slice(0, 7);
+    if (!stdState.month) { grid.innerHTML = ""; return; }
+    const mi = months.indexOf(stdState.month);
+    const [y, m] = stdState.month.split("-").map(Number);
+    const monthTitle = stdIntl(lang, { month: "long", year: "numeric" }, y, m, 1);
+
+    const kindOrder = { sh: 0, sw: 1 };
+    const list = (stdState.day ? days.get(stdState.day).list : []).slice().sort((a, b) => a.time.localeCompare(b.time) || kindOrder[a.kind] - kindOrder[b.kind]);
+    if (!list.some((s) => s.id === stdState.id && s.seatsFree > 0)) {
+      const firstOpen = list.find((s) => s.seatsFree > 0);
+      stdState.id = firstOpen ? firstOpen.id : "";
+    }
+
+    const times = list.map((s) => {
+      const k = STD_KINDS.find((x) => x.kind === s.kind);
+      const seats = s.seatsFree === 0 ? tr("masterclass.soldOut")
+        : CD.util.fillTemplate(tr(s.seatsFree === 1 ? "masterclass.seatsFreeOne" : "masterclass.seatsFree"), { n: s.seatsFree });
+      return `<button type="button" class="std-time${s.id === stdState.id ? " is-sel" : ""}" data-std-session="${esc(s.id)}"${s.seatsFree === 0 ? " disabled" : ""} aria-pressed="${s.id === stdState.id}">` +
+        `<strong>${esc(s.time.replace("-", "–"))}</strong><span>${esc(stdMsg(lang, k.name))}</span><small>${esc(seats)}</small></button>`;
+    }).join("");
+
+    const p = stdState.id ? window.CD?.shop?.products?.[stdState.id] : null;
+    const canBuy = !!(p && window.CD?.shop?.addProduct && !p.sold && CD.cart.personsCap(p));
+    const book = p ? bookingHtml(p, lang, esc, "s") +
+      (canBuy ? `<div class="card-actions"><button class="card-btn primary" type="button" data-add-to-cart="${esc(p.id)}">${esc(tr("masterclass.book") || "Prenota")}</button></div>` : "") : "";
+    const kind = STD_KINDS.find((x) => stdState.id.startsWith(x.kind + "-"));
+    const desc = kind ? `<p class="std-desc">${esc(stdMsg(lang, kind.short))}</p>` : "";
+    const cost = CD.util.fillTemplate(tr("masterclass.costPer"), { price: CD.money.format(stdSessions[0].priceCents, lang) });
+
+    grid.innerHTML = `<div class="std-widget card">
+      <h4 class="std-step">${esc(stdMsg(lang, "stdStep1"))}</h4>
+      <div class="std-cal">
+        <div class="std-nav">
+          <button type="button" class="std-arrow" data-std-nav="-1" aria-label="${esc(stdMsg(lang, "stdPrevMonth"))}"${mi <= 0 ? " disabled" : ""}>‹</button>
+          <strong>${esc(monthTitle)}</strong>
+          <button type="button" class="std-arrow" data-std-nav="1" aria-label="${esc(stdMsg(lang, "stdNextMonth"))}"${mi >= months.length - 1 ? " disabled" : ""}>›</button>
+        </div>
+        ${monthGridHtml(lang, esc, days, stdState.month)}
+        <p class="std-legend"><i class="std-dot std-dot--avail"></i>${esc(stdMsg(lang, "stdAvail"))} <i class="std-dot std-dot--sel"></i>${esc(stdMsg(lang, "stdSelected"))} <i class="std-dot"></i>${esc(stdMsg(lang, "stdUnavail"))}</p>
+      </div>
+      <h4 class="std-step">${esc(stdMsg(lang, "stdStep2"))}</h4>
+      <div class="std-times">${times}</div>
+      ${desc}
+      <p class="mc-line"><strong>${esc(tr("masterclass.costLabel"))}</strong> ${esc(cost)}</p>
+      <div data-std-book>${book}</div>
+    </div>`;
   }
 
   // Ritorna il numero di sessioni offerte (0: il blocco e' nascosto).
@@ -247,61 +329,32 @@
     const box = document.getElementById("standard-workshops");
     const grid = document.getElementById("standard-grid");
     if (!box || !grid) return 0;
-    const esc = CD.util.escapeHtml;
-    const tr = (key) => (window.CD?.i18n?.t?.(key, lang)) || "";
     // le date arrivano dal server, che ha gia' tolto quelle del foglio DateNoWorkshop
     const list = Array.isArray(window.__standardSessions) ? window.__standardSessions : [];
+    stdSessions = list.filter((s) => !CD.util.isPastEvent(s.date));
     grid.innerHTML = "";
-    let total = 0;
-    STD_KINDS.forEach((k) => {
-      const sessions = list.filter((s) => s.kind === k.kind && !CD.util.isPastEvent(s.date));
-      if (!sessions.length) return;
-      total += sessions.length;
-      sessions.forEach(registerStandard);
-      const open = sessions.filter((s) => s.seatsFree > 0);
-      let chosen = sessions.find((s) => s.id === selectedStd[k.kind] && s.seatsFree > 0) || open[0] || null;
-      if (chosen) selectedStd[k.kind] = chosen.id;
-      const options = sessions.map((s) => {
-        const seats = s.seatsFree === 0 ? tr("masterclass.soldOut")
-          : CD.util.fillTemplate(tr(s.seatsFree === 1 ? "masterclass.seatsFreeOne" : "masterclass.seatsFree"), { n: s.seatsFree });
-        return `<option value="${esc(s.id)}"${chosen && s.id === chosen.id ? " selected" : ""}${s.seatsFree === 0 ? " disabled" : ""}>${esc(whenText(s.date, s.time, lang) + " – " + seats)}</option>`;
-      }).join("");
-      const cost = CD.util.fillTemplate(tr("masterclass.costPer"), { price: CD.money.format(sessions[0].priceCents, lang) });
-      const card = document.createElement("article");
-      card.className = "card std-card";
-      card.dataset.stdKind = k.kind;
-      card.innerHTML = `
-        <div class="media media-single"><img src="${esc(IMG_DIR + "/" + k.img)}" alt="${esc(stdMsg(lang, k.name))}" loading="lazy" decoding="async"></div>
-        <div class="body">
-          <h4>${esc(stdMsg(lang, k.name))}</h4>
-          <p>${esc(stdMsg(lang, k.short))}</p>
-          <p class="mc-line"><strong>${esc(tr("masterclass.incLabel"))}</strong> ${esc(tr("masterclass.incText"))}</p>
-          <p class="mc-line"><strong>${esc(tr("masterclass.costLabel"))}</strong> ${esc(cost)}</p>
-          <label class="mc-persons std-date">${esc(stdMsg(lang, "stdDate"))}:
-            <select data-std-date="${esc(k.kind)}" aria-label="${esc(stdMsg(lang, "stdDate"))}">${options}</select>
-          </label>
-          <div data-std-book></div>
-        </div>`;
-      grid.appendChild(card);
-      if (chosen) fillStandardBook(card, chosen.id, lang);
-    });
+    stdSessions.forEach(registerStandard);
+    if (stdSessions.length) drawStandard(lang);
     if (!grid.dataset.stdBound) {
       grid.dataset.stdBound = "1";
-      grid.addEventListener("change", (e) => {
-        const sel = e.target && e.target.closest ? e.target.closest("select[data-std-date]") : null;
-        if (!sel) return;
-        selectedStd[sel.getAttribute("data-std-date")] = sel.value;
-        fillStandardBook(sel.closest(".card"), sel.value, CD.i18n.getCurrentLang());
+      grid.addEventListener("click", (e) => {
+        const t = e.target && e.target.closest ? e.target.closest("[data-std-day], [data-std-session], [data-std-nav]") : null;
+        if (!t || t.disabled) return;
+        if (t.hasAttribute("data-std-day")) { stdState.day = t.getAttribute("data-std-day"); stdState.id = ""; }
+        else if (t.hasAttribute("data-std-session")) stdState.id = t.getAttribute("data-std-session");
+        else {
+          const [y, m] = stdState.month.split("-").map(Number);
+          const d = new Date(Date.UTC(y, m - 1 + Number(t.getAttribute("data-std-nav")), 1));
+          stdState.month = `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}`;
+        }
+        drawStandard(CD.i18n.getCurrentLang());
       });
     }
     bindPersonsDelegate(grid);
-    box.hidden = total === 0;
-    return total;
+    box.hidden = stdSessions.length === 0;
+    return stdSessions.length;
   }
 
-  // ─────────────────────────────────────────────
-  // Render
-  // ─────────────────────────────────────────────
   // Solo workshop standard (prenotabili dal calendario): i workshop speciali del foglio non sono piu' mostrati.
   // Ritorna il numero di sessioni offerte (0 = blocco nascosto).
   function render(items, lang) {

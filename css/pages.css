@@ -433,3 +433,44 @@
 .workshops-list li::marker{ color:var(--text); font-size:1.1em; }
 .workshops-text .workshops-subtitle{ margin:18px 0 8px; }
 .workshops-text .workshops-note{ margin:6px 0 0; }
+
+/* ───── Workshop: testo compatto ───── */
+.workshops-text{ gap:6px !important; }
+.workshops-text .lead{ margin:0 0 4px; }
+.workshops-text p{ margin:0; line-height:1.45; }
+.workshops-text .workshops-subtitle{ margin:10px 0 2px; }
+.workshops-list{ padding-left:22px; margin:0; }
+.workshops-list li{ margin:0 0 1px; padding-left:2px; line-height:1.4; }
+.workshops-text .workshops-note{ margin:4px 0 0; }
+.workshops-text div[aria-hidden="true"]{ height:8px !important; }
+
+/* ───── Workshop standard: calendario ───── */
+#standard-workshops{ margin-top:10px; }
+.std-lead{ margin:0 0 12px; }
+.std-widget{ max-width:420px; padding:16px 18px 18px; }
+.std-step{ font-family:var(--font-text); font-size:1em; font-weight:700; margin:0 0 8px; }
+.std-step:not(:first-child){ margin-top:14px; }
+.std-cal{ border:1px solid #e3ded6; border-radius:12px; padding:10px 12px 8px; background:#fff; }
+.std-nav{ display:flex; align-items:center; justify-content:space-between; margin-bottom:6px; text-transform:capitalize; }
+.std-arrow{ border:0; background:transparent; font-size:1.4em; line-height:1; cursor:pointer; padding:2px 10px; color:var(--text); }
+.std-arrow:disabled{ opacity:.25; cursor:default; }
+.std-grid7{ display:grid; grid-template-columns:repeat(7,1fr); gap:4px; text-align:center; }
+.std-wd{ font-size:.8em; color:var(--muted); padding:2px 0; text-transform:capitalize; }
+.std-day{ display:flex; align-items:center; justify-content:center; height:34px; border-radius:8px; font:inherit; color:#b9b4ac; background:transparent; border:0; padding:0; }
+.std-day--avail{ background:#e6e8dc; color:var(--text); font-weight:600; cursor:pointer; }
+.std-day--avail:hover{ background:#d8dccb; }
+.std-day--avail.is-sel{ background:#7a1f16; color:#fff; }
+.std-legend{ display:flex; flex-wrap:wrap; align-items:center; gap:4px 12px; margin:8px 0 0; font-size:.8em; color:var(--muted); }
+.std-dot{ display:inline-block; width:10px; height:10px; border-radius:50%; background:#d8d4cc; margin-right:4px; }
+.std-dot--avail{ background:#e6e8dc; border:1px solid #c9ccb9; }
+.std-dot--sel{ background:#7a1f16; }
+.std-times{ display:flex; flex-direction:column; gap:6px; }
+.std-time{ display:grid; grid-template-columns:auto 1fr; gap:0 10px; text-align:left; border:1px solid #e3ded6; border-radius:10px; padding:8px 12px; background:#fff; font:inherit; cursor:pointer; }
+.std-time strong{ grid-row:span 2; align-self:center; }
+.std-time small{ color:var(--muted); }
+.std-time.is-sel{ border-color:#7a1f16; background:#f8efed; }
+.std-time:disabled{ opacity:.45; cursor:default; }
+.std-desc{ margin:10px 0 4px; color:var(--muted); font-size:.95em; }
+.std-widget .mc-line{ margin:4px 0; }
+.std-widget .mc-booking{ margin:4px 0; }
+.std-widget .card-actions{ margin-top:8px; }

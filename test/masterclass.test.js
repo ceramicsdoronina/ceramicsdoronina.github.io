@@ -581,21 +581,30 @@ function renderStd(sessions, lang) {
   globalThis.CD.shop = { products: {}, addProduct() {}, showNotice() {} };
   globalThis.__standardSessions = sessions;
   const n = globalThis.CD.masterclass.render([], lang);
-  return { n, nodes, html: nodes["standard-grid"].children.map((c) => c.innerHTML).join("\n") };
+  return { n, nodes, html: nodes["standard-grid"].innerHTML };
 }
 
-test("standard render: a card per kind with date select, free seats, products registered as bookings of 1..6 persons", () => {
+test("standard render: month calendar with the bookable days, times of the chosen day, products registered as bookings of 1..6 persons", () => {
   require("../masterclass.js");
-  const { n, nodes, html } = renderStd([SESSION("sh-20990102", "sh", "2099-01-02", 6), SESSION("sh-20990103", "sh", "2099-01-03", 0), SESSION("sw-20990102", "sw", "2099-01-02", 2)], "en");
-  assert.equal(n, 3);
+  const { n, nodes, html } = renderStd([
+    SESSION("sh-20990102", "sh", "2099-01-02", 6), SESSION("sw-20990102", "sw", "2099-01-02", 2),
+    SESSION("sh-20990103", "sh", "2099-01-03", 0), SESSION("sw-20990103", "sw", "2099-01-03", 0),
+    SESSION("sh-20990109", "sh", "2099-01-09", 6),
+  ], "en");
+  assert.equal(n, 5);
   assert.equal(nodes["standard-workshops"].hidden, false);
-  assert.equal(nodes["standard-grid"].children.length, 2);
-  assert.match(html, /<option value="sh-20990102" selected>January 2, 2099 \| 11:00–13:15 – 6 seats left<\/option>/);
-  assert.match(html, /<option value="sh-20990103" disabled>.*Fully booked/);
-  assert.match(html, /<option value="sw-20990102" selected>.*2 seats left/);
+  assert.match(html, /January 2099/);
+  assert.match(html, /<button type="button" class="std-day std-day--avail is-sel" data-std-day="2099-01-02"/);
+  assert.match(html, /data-std-day="2099-01-09"/);
+  assert.doesNotMatch(html, /data-std-day="2099-01-03"/, "a fully booked day is not offered");
+  assert.doesNotMatch(html, /data-std-day="2099-01-05"/, "a day without sessions is not offered");
+  // times of the chosen day: both kinds at 11:00, seats shown, first kind selected
+  assert.match(html, /data-std-session="sh-20990102"[^>]*aria-pressed="true"/);
+  assert.match(html, /<strong>11:00–13:15<\/strong><span>Hand-building<\/span><small>6 seats left<\/small>/);
+  assert.match(html, /<small>2 seats left<\/small>/);
+  assert.match(html, /data-add-to-cart="sh-20990102"/);
   const p = globalThis.CD.shop.products["sw-20990102"];
   assert.equal(p.maxQty, 2);
-  assert.equal(p.sold, false);
   assert.equal(globalThis.CD.shop.products["sh-20990103"].sold, true);
   assert.equal(globalThis.CD.cart.tierCents(globalThis.CD.shop.products["sh-20990102"], 3), 13500);
   assert.equal(globalThis.CD.cart.tierCents(globalThis.CD.shop.products["sh-20990102"], 7), null);
