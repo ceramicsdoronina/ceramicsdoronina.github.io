@@ -373,9 +373,11 @@
   color:var(--muted);
 }
 
-/* workshop e gift card: testo un po' più in basso rispetto alla foto (desktop) */
+/* workshop: testo allineato in alto con la foto (desktop); gift card: un po' piu' in basso */
 @media (min-width: 769px){
-  .giftcards-text, .workshops-text{ padding-top:56px; }
+  .giftcards-text{ padding-top:56px; }
+  .workshops-text{ padding-top:0; }
+  .workshops-text > .lead{ margin-top:0; }
 }
 
 /* contatti: sempre due colonne uguali, blocco centrato nella pagina, mappa centrata in verticale rispetto al testo */
@@ -424,3 +426,10 @@
 .std-date { display: block; margin: 8px 0; font-weight: 700; }
 .std-date select { display: block; width: 100%; max-width: 100%; margin-top: 4px; font: inherit; }
 #standard-workshops[hidden], #masterclass-header[hidden] { display: none; }
+
+/* elenchi dei workshop: puntini piu' netti, rientro e interlinea piu' ordinati */
+.workshops-list{ padding-left:24px; margin:0 0 4px; }
+.workshops-list li{ margin-bottom:6px; padding-left:4px; line-height:1.5; }
+.workshops-list li::marker{ color:var(--text); font-size:1.1em; }
+.workshops-text .workshops-subtitle{ margin:18px 0 8px; }
+.workshops-text .workshops-note{ margin:6px 0 0; }

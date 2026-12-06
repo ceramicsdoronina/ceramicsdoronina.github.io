@@ -202,7 +202,7 @@ test("css: no stray text outside rules (it silently drops the next rule) and the
     assert.doesNotMatch(css, /\}\s*\n\s*[A-Za-zÀ-ɏ]+\s*\n\s*\n\s*(@media|[.#a-z])/, n + ".css has a bare word between rules");
     assert.equal((css.match(/\{/g) || []).length, (css.match(/\}/g) || []).length, n + ".css has unbalanced braces");
   });
-  assert.match(read("css/pages.css"), /@media \(min-width: 769px\)\{\s*\.giftcards-text, \.workshops-text\{ padding-top:56px; \}/);
+  assert.match(read("css/pages.css"), /@media \(min-width: 769px\)\{\s*\.giftcards-text\{ padding-top:56px; \}\s*\.workshops-text\{ padding-top:0; \}/);
   assert.match(read("css/catalogue.css"), /body \.catalogue-header p\.lead\{\s*font-size:1em !important;/);
 });
 

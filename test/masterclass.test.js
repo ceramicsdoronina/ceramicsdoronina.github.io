@@ -412,46 +412,7 @@ test("explicit tiers 1..8 disable rule A: 9 is not offered", () => {
   assert.deepEqual(cart.offeredPersons(product3(row3("m", { price_1: "50", price_20: "900" }))), [1, 20]);
 });
 
-test("unlimited default (seats_total blank): no seat cap, never sold out, numeric field, no seats number", () => {
-  const b = util.bookingFromRow(row3("m", { price_1: "50", seats_booked: "7" }));
-  assert.equal(b.seatsTotal, null);
-  assert.equal(b.seatsFree, null);
-  assert.equal(b.maxQty, 999);
-  assert.equal(b.sold, false);
-  // a stray seats_free on an unlimited row is ignored
-  assert.equal(util.bookingFromRow(row3("m", { price_1: "50", seats_free: "3" })).maxQty, 999);
-  // absent seats_total column too
-  assert.equal(util.bookingFromRow({ id: "m", price_1: "50" }).seatsFree, null);
-  require("../masterclass.js");
-  const { html, modals } = renderRows([row3("mc1", { price_1: "50", seats_booked: "7" })], "en");
-  for (const out of [html, modals]) {
-    assert.doesNotMatch(out, /Seats available|seats left|Fully booked/);   // schede di Anna: nessuna riga posti quando illimitati
-    assert.match(out, /<input type="number" class="mc-persons-input" data-persons="mc1" min="1" max="999" step="1" inputmode="numeric"/);
-    assert.match(out, /value="1">/);
-    assert.doesNotMatch(out, /<select|<option|mc-hint/);
-    assert.match(out, /data-add-to-cart="mc1"/);
-  }
-  assert.equal(globalThis.CD.shop.products.mc1.seatsFree, null);
-  assert.equal(globalThis.CD.shop.products.mc1.sold, false);
-});
 
-test("limited seats_total 30 with 5 booked -> 25 free, max 25 (numeric field); 3 free -> max 3; 0 free -> sold", () => {
-  const a = util.bookingFromRow(row3("m", { price_1: "50", seats_total: "30", seats_booked: "5" }));
-  assert.deepEqual([a.seatsTotal, a.seatsFree, a.maxQty], [30, 25, 25]);
-  const b = util.bookingFromRow(row3("m", { price_1: "50", seats_total: "30", seats_booked: "27" }));
-  assert.deepEqual([b.seatsFree, b.maxQty], [3, 3]);
-  assert.deepEqual(cart.offeredPersons(product3(row3("m", { price_1: "50", seats_total: "30", seats_booked: "27" }))), [1, 2, 3]);
-  // endpoint seats_free: the smaller wins
-  assert.equal(util.bookingFromRow(row3("m", { price_1: "50", seats_total: "30", seats_booked: "5", seats_free: "10" })).seatsFree, 10);
-  assert.equal(util.bookingFromRow(row3("m", { price_1: "50", seats_total: "30", seats_booked: "5", seats_free: "40" })).seatsFree, 25);
-  const z = util.bookingFromRow(row3("m", { price_1: "50", seats_total: "30", seats_booked: "30" }));
-  assert.deepEqual([z.seatsFree, z.maxQty, z.sold], [0, 0, true]);
-  assert.equal(util.bookingFromRow(row3("m", { price_1: "50", seats_total: "0" })).sold, true);
-  const { html } = renderRows([row3("mc1", { price_1: "50", seats_total: "30", seats_booked: "5" })], "en");
-  assert.match(html, /25 seats left/);
-  assert.match(html, /<input type="number"[^>]* max="25"[^>]* aria-describedby="mc-hint-mc1-c"/);
-  assert.match(html, /<span class="mc-hint" id="mc-hint-mc1-c">Maximum 25 people<\/span>/);
-});
 
 test("legacy rows keep the 20 cap and are never unlimited", () => {
   const b = util.bookingFromRow({ id: "a", price: "100", spots: "Max 25" });
@@ -536,89 +497,9 @@ test("price_1 5000 euros -> maxPersons 199; linearMaxPersons is min(999, floor(9
   assert.equal(util.linearMaxPersons(0), 0);
 });
 
-test("linear limited: 30 seats with 5 booked -> max 25 and numeric field; free 12 -> dropdown 1..12", () => {
-  const a = lin3({ seats_total: "30", seats_booked: "5" });
-  assert.equal(cart.personsCap(a), 25);
-  assert.equal(cart.personsInput(a), "number");
-  assert.equal(cart.mergeAdd([], a, 40).cart[0].quantity, 25);
-  const b = lin3({ seats_total: "30", seats_booked: "18" });
-  assert.equal(cart.personsInput(b), "select");
-  assert.deepEqual(cart.offeredPersons(b), range(1, 12));
-  const c = lin3({ seats_total: "20", seats_booked: "0" });      // max exactly 20, limited: still a dropdown
-  assert.equal(cart.personsInput(c), "select");
-  assert.equal(cart.personsInput(lin3({ seats_total: "21" })), "number");
-  const { html } = renderRows([row3("mc1", { price_1: "50", seats_total: "30", seats_booked: "18" })], "it");
-  assert.match(html, /<select data-persons="mc1"/);
-  assert.match(html, /<option value="12">12 persone<\/option>/);
-  assert.doesNotMatch(html, /<option value="13"|type="number"/);
-});
 
-test("table mode unchanged: dropdown of the filled sizes, 9 not offered when only 1..8 are filled", () => {
-  const p = product3(row3("m", TIERS));
-  assert.equal(p.pricing, "table");
-  assert.equal(cart.personsInput(p), "select");
-  assert.deepEqual(cart.offeredPersons(p), range(1, 8));
-  assert.equal(cart.fitPersons(p, 9), 8);
-  const unl = product3(row3("m", { price_1: "50", price_2: "90", price_25: "x" }));
-  assert.equal(unl.pricing, "table");
-  assert.equal(cart.personsInput(unl), "select");
-  assert.equal(cart.personsCap(unl), 2);
-  const { html } = renderRows([row3("mc1", Object.assign({}, TIERS))], "en");
-  assert.match(html, /<select data-persons="mc1"/);
-  assert.doesNotMatch(html, /type="number"|<option value="9"/);
-});
 
-test("linear numeric field: clamp rules (0 / empty / NaN -> 1, above max -> max, decimals floor)", () => {
-  require("../masterclass.js");
-  const p = lin3({ seats_total: "30", seats_booked: "5" });
-  const handlers = [];
-  const nodes = fakeDom();
-  nodes["masterclass-grid"].addEventListener = (ev, fn) => handlers.push([ev, fn]);
-  nodes["masterclass-grid"].dataset = {};
-  globalThis.CD.shop = { products: {}, addProduct() {}, showNotice() {} };
-  globalThis.CD.masterclass.render([row3("mc1", { price_1: "50", seats_total: "30", seats_booked: "5" })], "en");
-  assert.deepEqual(handlers.map((h) => h[0]), ["change", "input", "focusout"]);
-  const change = handlers[0][1];
-  const field = { value: "", getAttribute: () => "mc1", closest() { return this; } };
-  const totals = [{ getAttribute: () => "mc1", innerHTML: "" }];
-  globalThis.document.querySelectorAll = (q) => (q === "[data-persons-total]" ? totals : [field]);
-  const expect = [["", 1], ["0", 1], ["abc", 1], ["-4", 1], ["7", 7], ["12.9", 12], ["26", 25], ["999", 25]];
-  for (const [raw, n] of expect) {
-    field.value = raw;
-    change({ type: "change", target: field });
-    assert.equal(field.value, String(n), raw);
-    assert.match(totals[0].innerHTML, new RegExp("Totale: " + (50 * n) + " €"), raw);
-  }
-  // live typing: an empty / partial field is left alone while the total uses 1; above max is clamped
-  field.value = "";
-  change({ type: "input", target: field });
-  assert.equal(field.value, "");
-  assert.match(totals[0].innerHTML, /Totale: 50 €/);
-  field.value = "90";
-  change({ type: "input", target: field });
-  assert.equal(field.value, "25");
-  // the choice is remembered across re-renders
-  field.value = "9";
-  change({ type: "change", target: field });
-  const again = renderRows([row3("mc1", { price_1: "50", seats_total: "30", seats_booked: "5" })], "ru");
-  assert.match(again.html, /value="9"/);
-  assert.match(again.html, /Максимум 25 человек/);
-  assert.match(again.html, /Итого: 450 € \(50 € с человека\)/);
-  assert.ok(p);
-});
 
-test("linear unlimited render: no max hint, accessible label, per-person price in the total", () => {
-  const { html, modals } = renderRows([row3("mc1", { price_1: "50" })], "en");
-  assert.match(html, /<label class="mc-persons">Participants:\s*<input type="number"/);
-  assert.doesNotMatch(html, /aria-describedby|mc-hint/);
-  const two = globalThis.CD.masterclass.totalText(globalThis.CD.shop.products.mc1, 150, "en");
-  assert.equal(two, "Total: €7500 (€50 per person)");
-  // hint ids differ between the card and the modal (same HTML lives in both)
-  const lim = renderRows([row3("mc1", { price_1: "50", seats_total: "40" })], "en");
-  assert.match(lim.html, /id="mc-hint-mc1-c"/);
-  assert.match(lim.modals, /id="mc-hint-mc1-m"/);
-  assert.ok(modals);
-});
 
 test("legacy rows unchanged: linear tiers up to 20, seats from spots, select, cap 20", () => {
   const b = util.bookingFromRow({ id: "a", price: "100", spots: "Max 25" });
@@ -684,8 +565,8 @@ test("pending marker has no age TTL", () => {
 // ── rendering (DOM finto) ──
 function fakeDom() {
   const el = (extra) => Object.assign({ innerHTML: "", children: [], dataset: {}, hidden: false, className: "", id: "",
-    appendChild(c) { this.children.push(c); }, addEventListener() {}, setAttribute() {} }, extra);
-  const nodes = { "masterclass-grid": el(), "masterclass-modal-container": el(), "masterclass-lead": el() };
+    appendChild(c) { this.children.push(c); }, addEventListener() {}, setAttribute() {}, querySelector() { return null; } }, extra);
+  const nodes = { "standard-workshops": el({ hidden: true }), "standard-grid": el() };
   globalThis.document = {
     getElementById: (id) => nodes[id] || null,
     createElement: () => el(),
@@ -694,96 +575,44 @@ function fakeDom() {
   };
   return nodes;
 }
-function renderRows(rows, lang) {
+const SESSION = (id, kind, date, seatsFree) => ({ id, kind, date, time: "11:00-13:15", priceCents: 4500, seatsTotal: 6, seatsFree });
+function renderStd(sessions, lang) {
   const nodes = fakeDom();
   globalThis.CD.shop = { products: {}, addProduct() {}, showNotice() {} };
-  const n = globalThis.CD.masterclass.render(rows, lang);
-  return { n, nodes, html: nodes["masterclass-grid"].children.map((c) => c.innerHTML).join("\n"), modals: nodes["masterclass-modal-container"].children.map((c) => c.innerHTML).join("\n") };
+  globalThis.__standardSessions = sessions;
+  const n = globalThis.CD.masterclass.render([], lang);
+  return { n, nodes, html: nodes["standard-grid"].children.map((c) => c.innerHTML).join("\n") };
 }
 
-test("render: card and modal show date/time/level, free seats, selector 1..N and the total", () => {
+test("standard render: a card per kind with date select, free seats, products registered as bookings of 1..6 persons", () => {
   require("../masterclass.js");
-  const { n, html, modals } = renderRows([row("mc1", Object.assign({ name_it: "Titolo", name_en: "", seats_booked: "2" }, TIERS))], "en");
-  assert.equal(n, 1);
-  for (const out of [html, modals]) {
-    assert.match(out, /January 1, 2099/);
-    assert.match(out, /10:00/);
-    assert.match(out, /6 seats left/);
-    assert.match(out, /data-persons="mc1"/);
-    assert.match(out, /<option value="6">6 people<\/option>/);
-    assert.doesNotMatch(out, /<option value="7"/);
-    assert.match(out, /Total: €100/);
-    assert.match(out, /data-add-to-cart="mc1"/);
-  }
-  assert.match(html, /<h4>Titolo<\/h4>/);                         // fallback en -> it
-  assert.equal(globalThis.CD.shop.products.mc1.maxQty, 6);
+  const { n, nodes, html } = renderStd([SESSION("sh-20990102", "sh", "2099-01-02", 6), SESSION("sh-20990103", "sh", "2099-01-03", 0), SESSION("sw-20990102", "sw", "2099-01-02", 2)], "en");
+  assert.equal(n, 3);
+  assert.equal(nodes["standard-workshops"].hidden, false);
+  assert.equal(nodes["standard-grid"].children.length, 2);
+  assert.match(html, /<option value="sh-20990102" selected>January 2, 2099 \| 11:00–13:15 – 6 seats left<\/option>/);
+  assert.match(html, /<option value="sh-20990103" disabled>.*Fully booked/);
+  assert.match(html, /<option value="sw-20990102" selected>.*2 seats left/);
+  const p = globalThis.CD.shop.products["sw-20990102"];
+  assert.equal(p.maxQty, 2);
+  assert.equal(p.sold, false);
+  assert.equal(globalThis.CD.shop.products["sh-20990103"].sold, true);
+  assert.equal(globalThis.CD.cart.tierCents(globalThis.CD.shop.products["sh-20990102"], 3), 13500);
+  assert.equal(globalThis.CD.cart.tierCents(globalThis.CD.shop.products["sh-20990102"], 7), null);
+  assert.equal(globalThis.CD.shop.products["sh-20990102"].titles.it, "Modellazione a mano – 2 gennaio 2099 | 11:00–13:15");
 });
 
-test("render: sold-out masterclass shows the 'Completo' badge, no selector and no add button", () => {
+test("standard render: hidden without sessions or with past dates only", () => {
   require("../masterclass.js");
-  const { n, html, modals } = renderRows([row("mc1", Object.assign({ seats_booked: "8" }, TIERS))], "it");
-  assert.equal(n, 1);
-  for (const out of [html, modals]) {
-    assert.match(out, /Completo/);
-    assert.doesNotMatch(out, /data-persons=/);
-    assert.doesNotMatch(out, /data-add-to-cart/);
-  }
-  assert.equal(globalThis.CD.shop.products.mc1.sold, true);
+  assert.equal(renderStd([SESSION("sh-20200102", "sh", "2020-01-02", 6)], "it").n, 0);
+  const off = renderStd([], "it");
+  assert.equal(off.n, 0);
+  assert.equal(off.nodes["standard-workshops"].hidden, true);
+  assert.deepEqual(Object.keys(globalThis.CD.shop.products), []);
 });
 
-test("render: legacy row keeps working (linear tiers, 'spots' text, selector up to the seats)", () => {
-  require("../masterclass.js");
-  const legacy = { id: "mc1", name_it: "L", date: "01.01.2099", time: "10", level: "b", spots: "Max 3 persone", price: "100€", img1: "" };
-  const { n, html } = renderRows([legacy], "it");
-  assert.equal(n, 1);
-  assert.doesNotMatch(html, /Max 3 persone/);   // il testo libero 'spots' dei fogli vecchi non e' piu' mostrato
-  assert.match(html, /<option value="3">3 persone<\/option>/);
-  assert.doesNotMatch(html, /<option value="4"/);
-  assert.match(html, /Totale: 100 €/);
-  assert.equal(globalThis.CD.shop.products.mc1.tiersCents[2], 30000);
-});
 
-test("render: past events are hidden and the empty-state note stays", () => {
-  require("../masterclass.js");
-  const { n, nodes } = renderRows(sheetRows("catalogue-tab-Masterclass-v2.csv"), "it");   // tutte il 12.01.2026
-  assert.equal(n, 0);
-  assert.match(nodes["masterclass-grid"].innerHTML, /workshops\.noEvents/);
-  assert.equal(nodes["masterclass-lead"].hidden, true);
-});
 
-test("render: sheet text is escaped (titles, texts, level, spots, seats) and image names stay plain files", () => {
-  require("../masterclass.js");
-  const evil = '<img src=x onerror=alert(1)>"\'&';
-  const rows = [row("mc1", Object.assign({ name_it: evil, short_it: evil, long_it: evil, level: evil, time: evil, date: "01.01.2099 " + evil, img1: "a<b>.jpg" }, TIERS))];
-  const { html, modals } = renderRows(quiet(() => live.parseTab("masterclass", { headers: Object.keys(rows[0]), rows })), "it");
-  for (const out of [html, modals]) {
-    assert.doesNotMatch(out, /<img src=x/);
-    assert.doesNotMatch(out, /onerror=alert\(1\)>/);
-    assert.match(out, /&lt;img src=x onerror=alert\(1\)&gt;&quot;&#39;&amp;/);
-  }
-  const src = fs.readFileSync(path.join(__dirname, "..", "masterclass.js"), "utf8");
-  assert.doesNotMatch(src, /\$\{\s*(mc|row)\.[a-z_0-9]+\s*\}/, "raw sheet value interpolated into HTML");
-  assert.match(src, /encodeURIComponent\(fn\)/);
-  assert.match(fs.readFileSync(path.join(__dirname, "..", "Stripe/js/uiStripe.js"), "utf8"), /esc\(util\(\)\.personsLabel/);
-});
 
-test("render: selected persons are preserved across a re-render (language switch)", () => {
-  require("../masterclass.js");
-  const r = row("mc1", TIERS);
-  const first = renderRows([r], "it");
-  assert.match(first.html, /<option value="1" selected>/);
-  // simula la scelta di 3 persone tramite il delegato "change"
-  const handlers = [];
-  const nodes = fakeDom();
-  nodes["masterclass-grid"].addEventListener = (ev, fn) => handlers.push(fn);
-  nodes["masterclass-grid"].dataset = {};
-  globalThis.CD.shop = { products: {}, addProduct() {}, showNotice() {} };
-  globalThis.CD.masterclass.render([r], "it");
-  const sel = { value: "3", getAttribute: () => "mc1", closest() { return this; } };
-  const totals = [{ getAttribute: () => "mc1", innerHTML: "" }];
-  globalThis.document.querySelectorAll = (q) => (q === "[data-persons-total]" ? totals : [sel]);
-  handlers[0]({ target: sel });
-  assert.match(totals[0].innerHTML, /Totale: 255 € \(85 € a persona\)/);
-  const second = renderRows([r], "ru");
-  assert.match(second.html, /<option value="3" selected>3 человека<\/option>/);
-});
+
+

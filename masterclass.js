@@ -249,10 +249,8 @@
     if (!box || !grid) return 0;
     const esc = CD.util.escapeHtml;
     const tr = (key) => (window.CD?.i18n?.t?.(key, lang)) || "";
-    // solo se il foglio Masterclass arriva dall'endpoint: le date dei workshop speciali (che bloccano quelle standard)
-    // sono note solo da li'
-    const fromSheet = !!(window.__cdSources && window.__cdSources.masterclass === "sheet");
-    const list = fromSheet && Array.isArray(window.__standardSessions) ? window.__standardSessions : [];
+    // le date arrivano dal server, che ha gia' tolto quelle del foglio DateNoWorkshop
+    const list = Array.isArray(window.__standardSessions) ? window.__standardSessions : [];
     grid.innerHTML = "";
     let total = 0;
     STD_KINDS.forEach((k) => {
@@ -304,159 +302,13 @@
   // ─────────────────────────────────────────────
   // Render
   // ─────────────────────────────────────────────
-  // Ritorna il numero di masterclass mostrate (0 = nessuna data in programma), o false se non
-  // si puo' rendere.
+  // Solo workshop standard (prenotabili dal calendario): i workshop speciali del foglio non sono piu' mostrati.
+  // Ritorna il numero di sessioni offerte (0 = blocco nascosto).
   function render(items, lang) {
-    const grid = document.getElementById("masterclass-grid");
-    const modalRoot = document.getElementById("masterclass-modal-container");
-    if (!grid) {
-      console.warn("masterclass-grid non trovato nel DOM");
-      return false;
-    }
-
-    const allMessages = window.CD && CD.i18n && CD.i18n.messages ? CD.i18n.messages : null;
-    const msgs = allMessages ? (allMessages[lang] || allMessages.it) : null;
-
-    const buyLabel = msgs?.masterclass?.book || msgs?.catalogue?.addToCart || "Prenota";
-    const detailsLabel = msgs?.workshops?.details || "Dettagli";
-    const ctaMailLabel = msgs?.workshops?.cta || "Scrivimi";
-
-    const esc = CD.util.escapeHtml;
-    const tr = (key, fallback) => (window.CD?.i18n?.t?.(key, lang)) || fallback;
-
-    grid.innerHTML = "";
-    if (modalRoot) modalRoot.innerHTML = "";
-
-    // regola unica: si svuotano i prodotti di questa sorgente (eventi nel frattempo scaduti)
+    // regola unica: si svuotano i prodotti di questa sorgente (sessioni nel frattempo passate o completate)
     CD.util.clearProducts("masterclass");
-    let shown = 0;
-
-    (Array.isArray(items) ? items : []).forEach(mc => {
-      // eventi con data gia' passata (fuso Europe/Rome, fino a fine giornata): non mostrati ne' acquistabili
-      if (CD.util.isPastEvent(mc.date)) return;
-      // righe sh-/sw-YYYYMMDD scritte dallo script al primo acquisto: tengono solo i posti, mai schede
-      if (/^s[hw]-\d{8}$/.test(String(mc.id == null ? "" : mc.id).trim())) return;
-
-      const p = ensureShopProductRegistered(mc);
-      if (!p) return;
-      const productId = p.id;
-      shown++;
-
-      const name = pickLangField(mc, "name", lang, "it");
-      const shortText = pickLangField(mc, "short", lang, "it");
-      const longText  = pickLangField(mc, "long", lang, "it");
-
-      const img = imgUrl(mc);
-
-      const date = mc.date || "";
-      const time = mc.time || "";
-      const level = mc.level || "";
-
-      // testo della scheda (richiesta di Anna): Incluso / Prossima masterclass / Livello / Costo, poi partecipanti e totale
-      const perPerson = p.priceCents ? CD.util.fillTemplate(tr("masterclass.costPer", "{price}"), { price: CD.money.format(p.priceCents, lang) }) : "";
-      const levelText = level && /^(beginner|any|all|tutti|любой)$/i.test(String(level).trim()) ? tr("masterclass.levelAll", level) : level;
-      let metaHtml = `<p class="mc-line"><strong>${esc(tr("masterclass.incLabel"))}</strong> ${esc(tr("masterclass.incText"))}</p>`;
-      if (date || time) metaHtml += `<p class="mc-line"><strong>${esc(tr("masterclass.nextLabel"))}</strong><br>${esc(whenText(date, time, lang))}</p>`;
-      if (levelText) metaHtml += `<p class="mc-line"><strong>${esc(tr("masterclass.levelLabel"))}</strong> ${esc(levelText)}</p>`;
-      if (perPerson) metaHtml += `<p class="mc-line"><strong>${esc(tr("masterclass.costLabel"))}</strong> ${esc(perPerson)}</p>`;
-      // posti: solo se tracciati davvero (non il testo libero "Max 6 persone" dei fogli vecchi) o se completo
-      if (p.sold || (!p.legacy && p.seatsFree !== null)) metaHtml += seatsHtml(mc, p, lang, esc);
-      const bookHtmlCard = bookingHtml(p, lang, esc, "c");
-      const bookHtmlModal = bookingHtml(p, lang, esc, "m");
-
-      const canBuy = !!(window.CD?.shop?.addProduct && !p.sold && CD.cart.personsCap(p));
-      const pidAttr = esc(productId);
-
-      // CARD
-      const card = document.createElement("article");
-      card.className = "card";
-
-      const mailtoHref = esc(
-        `mailto:ceramist.doronina@gmail.com?subject=${encodeURIComponent("Masterclass: " + name)}`
-      );
-
-      card.innerHTML = `
-        <div class="media media-single" data-modal-target="mc-modal-${pidAttr}">
-          <img src="${esc(img)}" alt="${esc(name)}" loading="lazy" decoding="async">
-        </div>
-        <div class="body">
-          <h4>${esc(name)}</h4>
-          <p>${esc(shortText)}</p>
-          ${metaHtml}
-          ${bookHtmlCard}
-          <div class="card-actions">
-            ${
-              canBuy
-                ? `<button class="card-btn primary" type="button" data-add-to-cart="${pidAttr}">${esc(buyLabel)}</button>`
-                : `<a class="card-btn primary" href="${mailtoHref}" data-i18n="workshops.cta">${esc(ctaMailLabel)}</a>`
-            }
-            <button class="card-btn secondary" data-modal-target="mc-modal-${pidAttr}" data-i18n="workshops.details">
-              ${esc(detailsLabel)}
-            </button>
-          </div>
-        </div>
-      `;
-      grid.appendChild(card);
-
-      // MODAL
-      if (!modalRoot) return;
-
-      const modal = document.createElement("div");
-      modal.className = "modal";
-      modal.id = `mc-modal-${productId}`;
-
-      modal.innerHTML = `
-        <div class="modal-dialog">
-          <div class="modal-header">
-            <h2 class="vase-title">${esc(name)}</h2>
-            <button type="button" data-modal-close data-i18n-aria-label="modal.close" aria-label="${esc(tr("modal.close", "Close"))}">×</button>
-          </div>
-          <div class="modal-body">
-            <div class="modal-body-inner">
-              <div class="vase-detail-panel">
-                <h3 class="vase-subtitle">${esc(shortText)}</h3>
-                ${metaHtml}
-                ${bookHtmlModal}
-                <div class="vase-actions">
-                  ${
-                    canBuy
-                      ? `<button type="button" class="vase-btn-primary" data-add-to-cart="${pidAttr}">${esc(buyLabel)}</button>`
-                      : `<a class="vase-btn-primary" href="${mailtoHref}" data-i18n="workshops.cta">${esc(ctaMailLabel)}</a>`
-                  }
-                </div>
-                <div class="accordion-panel active">
-                  <p>${esc(longText)}</p>
-                </div>
-              </div>
-
-              <div class="modal-gallery">
-                <div class="modal-gallery-main">
-                  <img data-src="${esc(img)}" alt="${esc(name)}" class="active" decoding="async">
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      `;
-      modalRoot.appendChild(modal);
-    });
-
-    // nessuna data in programma: nota tradotta (il mailto "Scrivimi" della sezione resta raggiungibile)
-    // e lead "scegli una data" nascosto
-    const stdShown = renderStandard(lang);
-    const lead = document.getElementById("masterclass-lead");
-    if (lead) lead.hidden = shown === 0;
-    // senza workshop speciali ma con date standard: niente titolo/nota del calendario speciale
-    const header = document.getElementById("masterclass-header");
-    if (header) header.hidden = shown === 0 && stdShown > 0;
-    if (shown === 0 && stdShown === 0) {
-      grid.innerHTML = `<p class="catalogue-empty" role="status" data-i18n="workshops.noEvents">${esc(tr("workshops.noEvents", "No dates scheduled right now, write to me to arrange one."))}</p>`;
-    }
-
-    bindPersonsDelegate(grid);
-    bindPersonsDelegate(modalRoot);
-
-    // Click “Compra” → aggiungi al carrello Stripe (delegato unico)
+    const shown = renderStandard(lang);
+    // delegato unico "Prenota" (aggiunge al carrello)
     CD.util.bindAddToCart("[data-add-to-cart]");
     return shown;
   }
