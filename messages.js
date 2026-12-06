@@ -78,7 +78,16 @@ const messages = {
       farewell: "До встречи в творческой студии Ceramics’ Doronina!",
       details: "Подробнее",
       cta: "Написать",
-      noEvents: "Сейчас дат в расписании нет — напишите мне, и мы договоримся о занятии."
+      noEvents: "Сейчас дат в расписании нет — напишите мне, и мы договоримся о занятии.",
+      stdTitle: "Стандартные мастер-классы: бронирование онлайн",
+      stdLead: "Ручная лепка и гончарный круг: по пятницам в 18:00, по субботам и воскресеньям в 11:00 (2 часа 15 минут, не более 6 человек, 45 € с человека). Выберите дату и оплатите онлайн. В дни, когда проходит специальный мастер-класс, бронируйте его.",
+      stdHandName: "Ручная лепка",
+      stdHandShort: "Вы создадите керамическое изделие вручную и распишете его ангобами.",
+      stdWheelName: "Гончарный круг",
+      stdWheelShort: "Вы познакомитесь с искусством работы на гончарном круге и создадите своё первое изделие.",
+      stdDate: "Дата",
+      stdNoDates: "Свободных дат сейчас нет — напишите мне, и мы договоримся о занятии.",
+      stdPay: "Оплата онлайн, полностью, в момент бронирования."
     },
     masterclass: {
       seatsFree: "Свободных мест: {n}",
@@ -273,7 +282,16 @@ const messages = {
       farewell: "A presto nello studio creativo Ceramics’ Doronina!",
       details: "Dettagli",
       cta: "Scrivimi",
-      noEvents: "Al momento non ci sono date in programma: scrivimi per organizzarne una."
+      noEvents: "Al momento non ci sono date in programma: scrivimi per organizzarne una.",
+      stdTitle: "Workshop standard: prenota online",
+      stdLead: "Modellazione a mano e tornio: ogni venerdì alle 18:00, sabato e domenica alle 11:00 (2 ore e 15 minuti, massimo 6 persone, 45 € a persona). Scegli la data e paga online. Nei giorni in cui c’è un workshop speciale prenota quello.",
+      stdHandName: "Modellazione a mano",
+      stdHandShort: "Creerete un oggetto in ceramica a mano e lo decorerete con ingobbi.",
+      stdWheelName: "Ceramica al tornio",
+      stdWheelShort: "Scoprirete l’arte del tornio e creerete il vostro primo oggetto in ceramica.",
+      stdDate: "Data",
+      stdNoDates: "Al momento non ci sono date disponibili: scrivimi per organizzarne una.",
+      stdPay: "Il pagamento è online, per intero, al momento della prenotazione."
     },
     masterclass: {
       seatsFree: "{n} posti liberi",
@@ -468,7 +486,16 @@ const messages = {
       farewell: "See you at the creative studio Ceramics’ Doronina!",
       details: "Details",
       cta: "Write me",
-      noEvents: "No dates scheduled right now, write to me to arrange one."
+      noEvents: "No dates scheduled right now, write to me to arrange one.",
+      stdTitle: "Standard workshops: book online",
+      stdLead: "Hand-building and pottery wheel: every Friday at 18:00, Saturday and Sunday at 11:00 (2 hours 15 minutes, up to 6 people, 45 € per person). Choose a date and pay online. On days with a special workshop, book that one.",
+      stdHandName: "Hand-building",
+      stdHandShort: "You will make a ceramic piece by hand and decorate it with engobes.",
+      stdWheelName: "Pottery wheel",
+      stdWheelShort: "You will discover the art of the pottery wheel and create your first ceramic piece.",
+      stdDate: "Date",
+      stdNoDates: "No dates available right now, write to me to arrange one.",
+      stdPay: "Payment is online, in full, when you book."
     },
     masterclass: {
       seatsFree: "{n} seats left",

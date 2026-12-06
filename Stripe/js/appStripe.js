@@ -75,6 +75,7 @@ function setData(live, ods) {
   window.__masterclassData = chosen.rows.masterclass;
   window.__certificatiData = chosen.rows.certificati;
   window.__cdSources = chosen.sources;
+  window.__standardSessions = live && Array.isArray(live.standard) ? live.standard : [];   // workshop standard (solo dall'endpoint)
 }
 
 function liveCoversAll(l) {

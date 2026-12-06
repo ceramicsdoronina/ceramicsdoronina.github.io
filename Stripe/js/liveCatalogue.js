@@ -81,7 +81,27 @@
   }
 
   function emptyLive() {
-    return { items: new Map(), tabs: { vasi: null, masterclass: null, certificati: null } };
+    return { items: new Map(), tabs: { vasi: null, masterclass: null, certificati: null }, standard: [] };
+  }
+
+  // Sessioni dei workshop standard (mano "sh-YYYYMMDD", tornio "sw-YYYYMMDD") dal server:
+  // [{id, kind, date: "YYYY-MM-DD", time, priceCents, seatsTotal, seatsFree}]. Voci non valide scartate.
+  const STD_ID_RE = /^(sh|sw)-(\d{4})(\d{2})(\d{2})$/;
+  function parseStandard(list) {
+    if (!Array.isArray(list)) return [];
+    const out = [];
+    const seen = new Set();
+    for (const e of list) {
+      if (!e || typeof e !== "object" || typeof e.id !== "string" || seen.has(e.id)) continue;
+      const m = STD_ID_RE.exec(e.id);
+      if (!m || e.kind !== m[1] || e.date !== `${m[2]}-${m[3]}-${m[4]}` || typeof e.time !== "string" || !/^\d{2}:\d{2}(-\d{2}:\d{2})?$/.test(e.time)) continue;
+      if (!Number.isInteger(e.priceCents) || e.priceCents <= 0 || e.priceCents > money().MAX_CENTS) continue;
+      if (!Number.isInteger(e.seatsTotal) || e.seatsTotal < 1 || e.seatsTotal > 20) continue;
+      if (!Number.isInteger(e.seatsFree) || e.seatsFree < 0 || e.seatsFree > e.seatsTotal) continue;
+      seen.add(e.id);
+      out.push({ id: e.id, kind: e.kind, date: e.date, time: e.time, priceCents: e.priceCents, seatsTotal: e.seatsTotal, seatsFree: e.seatsFree });
+    }
+    return out;
   }
 
   // Valida il payload (version 1 o 2, items array obbligatorio); null se non valido.
@@ -89,7 +109,7 @@
   // Version 1 (o tabs mancante) => tutti i fogli null. Un foglio non valido non invalida gli altri.
   function parseCatalogue(body) {
     if (!body || typeof body !== "object" || (body.version !== 1 && body.version !== 2) || !Array.isArray(body.items)) return null;
-    const out = { items: parseItems(body.items), tabs: emptyLive().tabs };
+    const out = { items: parseItems(body.items), tabs: emptyLive().tabs, standard: body.version === 2 ? parseStandard(body.standard) : [] };
     if (body.version === 2 && body.tabs && typeof body.tabs === "object") {
       Object.keys(TABS).forEach((name) => {
         const rows = parseTab(name, body.tabs[name]);
@@ -187,7 +207,7 @@
     return { rows, sources };
   }
 
-  const api = { fetchCatalogue, fetchLive, applyOverlay, parsePayload, parseCatalogue, parseTab, chooseData, emptyLive, TABS, DEFAULT_TIMEOUT_MS };
+  const api = { fetchCatalogue, fetchLive, applyOverlay, parsePayload, parseCatalogue, parseTab, parseStandard, chooseData, emptyLive, TABS, DEFAULT_TIMEOUT_MS };
   root.CD = root.CD || {};
   root.CD.liveCatalogue = api;
   if (typeof module !== "undefined" && module.exports) module.exports = api;

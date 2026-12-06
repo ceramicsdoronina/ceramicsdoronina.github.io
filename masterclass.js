@@ -193,6 +193,115 @@
   }
 
   // ─────────────────────────────────────────────
+  // Workshop standard (mano / tornio): date generate dal server, pagamento online al 100%
+  // ─────────────────────────────────────────────
+  const STD_KINDS = [
+    { kind: "sh", name: "stdHandName", short: "stdHandShort", img: "handbuilding.jpg" },
+    { kind: "sw", name: "stdWheelName", short: "stdWheelShort", img: "wheel.jpg" }
+  ];
+  // data scelta per tipo: sopravvive ai re-render (cambio lingua, dati live arrivati dopo)
+  const selectedStd = {};
+
+  function stdMsg(lang, key) {
+    const all = window.CD && CD.i18n && CD.i18n.messages ? CD.i18n.messages : null;
+    const m = all && (all[lang] || all.it);
+    return (m && m.workshops && m.workshops[key]) || "";
+  }
+
+  // Registra la sessione come prodotto del carrello (stessa forma di un workshop del foglio) e la ritorna.
+  function registerStandard(s) {
+    const k = STD_KINDS.find((x) => x.kind === s.kind);
+    const titles = {};
+    ["it", "en", "ru"].forEach((l) => { titles[l] = stdMsg(l, k.name) + " – " + whenText(s.date, s.time, l); });
+    return CD.util.registerProduct("masterclass", {
+      id: s.id,
+      type: "digital",
+      sold: s.seatsFree === 0,
+      titles,
+      priceCents: s.priceCents,
+      tiersCents: Array.from({ length: 20 }, (_, i) => (i < s.seatsTotal ? s.priceCents * (i + 1) : null)),
+      pricing: "table",
+      seatsFree: s.seatsFree,
+      seatsTotal: s.seatsTotal,
+      legacy: false,
+      currency: "EUR",
+      img: `${IMG_DIR}/${k.img}`,
+      maxQty: Math.min(s.seatsFree, s.seatsTotal)
+    });
+  }
+
+  // Parte "prenota" della scheda del tipo: persone, totale, posti liberi e pulsante per la sessione scelta.
+  function fillStandardBook(card, id, lang) {
+    const box = card.querySelector("[data-std-book]");
+    const p = window.CD?.shop?.products?.[id];
+    if (!box || !p) return;
+    const esc = CD.util.escapeHtml;
+    const tr = (key) => (window.CD?.i18n?.t?.(key, lang)) || "";
+    const canBuy = !!(window.CD?.shop?.addProduct && !p.sold && CD.cart.personsCap(p));
+    box.innerHTML = seatsHtml({}, p, lang, esc) + bookingHtml(p, lang, esc, "s") +
+      (canBuy ? `<div class="card-actions"><button class="card-btn primary" type="button" data-add-to-cart="${esc(p.id)}">${esc(tr("masterclass.book") || "Prenota")}</button></div>` : "");
+  }
+
+  // Ritorna il numero di sessioni offerte (0: il blocco e' nascosto).
+  function renderStandard(lang) {
+    const box = document.getElementById("standard-workshops");
+    const grid = document.getElementById("standard-grid");
+    if (!box || !grid) return 0;
+    const esc = CD.util.escapeHtml;
+    const tr = (key) => (window.CD?.i18n?.t?.(key, lang)) || "";
+    // solo se il foglio Masterclass arriva dall'endpoint: le date dei workshop speciali (che bloccano quelle standard)
+    // sono note solo da li'
+    const fromSheet = !!(window.__cdSources && window.__cdSources.masterclass === "sheet");
+    const list = fromSheet && Array.isArray(window.__standardSessions) ? window.__standardSessions : [];
+    grid.innerHTML = "";
+    let total = 0;
+    STD_KINDS.forEach((k) => {
+      const sessions = list.filter((s) => s.kind === k.kind && !CD.util.isPastEvent(s.date));
+      if (!sessions.length) return;
+      total += sessions.length;
+      sessions.forEach(registerStandard);
+      const open = sessions.filter((s) => s.seatsFree > 0);
+      let chosen = sessions.find((s) => s.id === selectedStd[k.kind] && s.seatsFree > 0) || open[0] || null;
+      if (chosen) selectedStd[k.kind] = chosen.id;
+      const options = sessions.map((s) => {
+        const seats = s.seatsFree === 0 ? tr("masterclass.soldOut")
+          : CD.util.fillTemplate(tr(s.seatsFree === 1 ? "masterclass.seatsFreeOne" : "masterclass.seatsFree"), { n: s.seatsFree });
+        return `<option value="${esc(s.id)}"${chosen && s.id === chosen.id ? " selected" : ""}${s.seatsFree === 0 ? " disabled" : ""}>${esc(whenText(s.date, s.time, lang) + " – " + seats)}</option>`;
+      }).join("");
+      const cost = CD.util.fillTemplate(tr("masterclass.costPer"), { price: CD.money.format(sessions[0].priceCents, lang) });
+      const card = document.createElement("article");
+      card.className = "card std-card";
+      card.dataset.stdKind = k.kind;
+      card.innerHTML = `
+        <div class="media media-single"><img src="${esc(IMG_DIR + "/" + k.img)}" alt="${esc(stdMsg(lang, k.name))}" loading="lazy" decoding="async"></div>
+        <div class="body">
+          <h4>${esc(stdMsg(lang, k.name))}</h4>
+          <p>${esc(stdMsg(lang, k.short))}</p>
+          <p class="mc-line"><strong>${esc(tr("masterclass.incLabel"))}</strong> ${esc(tr("masterclass.incText"))}</p>
+          <p class="mc-line"><strong>${esc(tr("masterclass.costLabel"))}</strong> ${esc(cost)}</p>
+          <label class="mc-persons std-date">${esc(stdMsg(lang, "stdDate"))}:
+            <select data-std-date="${esc(k.kind)}" aria-label="${esc(stdMsg(lang, "stdDate"))}">${options}</select>
+          </label>
+          <div data-std-book></div>
+        </div>`;
+      grid.appendChild(card);
+      if (chosen) fillStandardBook(card, chosen.id, lang);
+    });
+    if (!grid.dataset.stdBound) {
+      grid.dataset.stdBound = "1";
+      grid.addEventListener("change", (e) => {
+        const sel = e.target && e.target.closest ? e.target.closest("select[data-std-date]") : null;
+        if (!sel) return;
+        selectedStd[sel.getAttribute("data-std-date")] = sel.value;
+        fillStandardBook(sel.closest(".card"), sel.value, CD.i18n.getCurrentLang());
+      });
+    }
+    bindPersonsDelegate(grid);
+    box.hidden = total === 0;
+    return total;
+  }
+
+  // ─────────────────────────────────────────────
   // Render
   // ─────────────────────────────────────────────
   // Ritorna il numero di masterclass mostrate (0 = nessuna data in programma), o false se non
@@ -225,6 +334,8 @@
     (Array.isArray(items) ? items : []).forEach(mc => {
       // eventi con data gia' passata (fuso Europe/Rome, fino a fine giornata): non mostrati ne' acquistabili
       if (CD.util.isPastEvent(mc.date)) return;
+      // righe sh-/sw-YYYYMMDD scritte dallo script al primo acquisto: tengono solo i posti, mai schede
+      if (/^s[hw]-\d{8}$/.test(String(mc.id == null ? "" : mc.id).trim())) return;
 
       const p = ensureShopProductRegistered(mc);
       if (!p) return;
@@ -332,9 +443,13 @@
 
     // nessuna data in programma: nota tradotta (il mailto "Scrivimi" della sezione resta raggiungibile)
     // e lead "scegli una data" nascosto
+    const stdShown = renderStandard(lang);
     const lead = document.getElementById("masterclass-lead");
     if (lead) lead.hidden = shown === 0;
-    if (shown === 0) {
+    // senza workshop speciali ma con date standard: niente titolo/nota del calendario speciale
+    const header = document.getElementById("masterclass-header");
+    if (header) header.hidden = shown === 0 && stdShown > 0;
+    if (shown === 0 && stdShown === 0) {
       grid.innerHTML = `<p class="catalogue-empty" role="status" data-i18n="workshops.noEvents">${esc(tr("workshops.noEvents", "No dates scheduled right now, write to me to arrange one."))}</p>`;
     }
 

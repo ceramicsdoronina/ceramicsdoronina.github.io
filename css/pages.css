@@ -419,3 +419,8 @@
 .mc-persons{ font-weight:700; }
 .mc-persons select, .mc-persons input{ font-weight:400; }
 .mc-price{ font-size:1.05em; }
+
+/* Workshop standard: scelta della data */
+.std-date { display: block; margin: 8px 0; font-weight: 700; }
+.std-date select { display: block; width: 100%; max-width: 100%; margin-top: 4px; font: inherit; }
+#standard-workshops[hidden], #masterclass-header[hidden] { display: none; }
