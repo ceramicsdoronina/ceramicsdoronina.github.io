@@ -485,3 +485,12 @@
 @media (max-width:640px){ .std-card{ grid-template-columns:1fr; } .std-card .media img{ height:220px; } }
 .std-dialog{ max-width:460px; }
 .std-modal-inner{ padding:4px 18px 18px; }
+
+/* Workshop standard: le due schede affiancate (foto sopra, testo sotto) */
+#standard-grid{ display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:24px; max-width:900px; align-items:stretch; }
+.std-card{ display:flex; flex-direction:column; }
+.std-card .media{ height:auto; aspect-ratio:auto; cursor:default; }
+.std-card .media img{ width:100%; height:260px; object-fit:cover; display:block; }
+.std-card .body{ display:flex; flex-direction:column; flex:1; }
+.std-card .card-actions{ margin-top:auto; padding-top:8px; }
+@media (max-width:640px){ #standard-grid{ grid-template-columns:1fr; } }
