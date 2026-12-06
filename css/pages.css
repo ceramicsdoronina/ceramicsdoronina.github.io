@@ -493,3 +493,7 @@
 .std-card .body{ display:flex; flex-direction:column; flex:1; }
 .std-card .card-actions{ margin-top:auto; padding-top:8px; }
 @media (max-width:640px){ #standard-grid{ grid-template-columns:1fr; } }
+
+/* Workshop standard: schede distribuite su tutta la larghezza, con piu' spazio sopra */
+#standard-grid{ max-width:none; margin-top:40px; }
+#standard-workshops .workshops-note{ margin-top:12px; }
