@@ -373,11 +373,10 @@
   color:var(--muted);
 }
 
-/* workshop: testo allineato in alto con la foto (desktop); gift card: un po' piu' in basso */
+/* workshop e gift card: testo allineato in alto con la foto (desktop) */
 @media (min-width: 769px){
-  .giftcards-text{ padding-top:56px; }
-  .workshops-text{ padding-top:0; }
-  .workshops-text > .lead{ margin-top:0; }
+  .giftcards-text, .workshops-text{ padding-top:0; }
+  .workshops-text > .lead, .giftcards-text > .lead, .giftcards-text > p:first-child{ margin-top:0; }
 }
 
 /* contatti: sempre due colonne uguali, blocco centrato nella pagina, mappa centrata in verticale rispetto al testo */
