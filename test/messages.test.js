@@ -31,8 +31,8 @@ test("it / en / ru have exactly the same keys, all non-empty strings", () => {
   }
 });
 
-test("key count is the same in every language (125 with the masterclass booking, consent, item_held and language-menu keys)", () => {
-  for (const l of ["it", "en", "ru"]) assert.equal(flat(messages[l]).length, 125, l);
+test("key count is the same in every language (175 with the masterclass booking, consent, item_held, language-menu, long about/workshops/giftcards texts and calendar keys)", () => {
+  for (const l of ["it", "en", "ru"]) assert.equal(flat(messages[l]).length, 175, l);
 });
 
 test("delivery copy states the real shipping area (EU + NO + CH), not 'worldwide'", () => {

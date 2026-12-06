@@ -340,14 +340,14 @@ test("total text shows the tier TOTAL and the per-person price, formatted by mon
   require("../masterclass.js");
   const p = product(row("m1", TIERS));
   const tt = (n, lang) => globalThis.CD.masterclass.totalText(p, n, lang);
-  assert.equal(tt(1, "it"), "Totale 100 €");
-  assert.equal(tt(2, "it"), "Totale 180 € (90 € a persona)");
-  assert.equal(tt(2, "en"), "Total €180 (€90 per person)");
-  assert.equal(tt(2, "ru"), "Итого 180 € (90 € с человека)");
-  assert.equal(tt(3, "it"), "Totale 255 € (85 € a persona)");
+  assert.equal(tt(1, "it"), "Totale: 100 €");
+  assert.equal(tt(2, "it"), "Totale: 180 € (90 € a persona)");
+  assert.equal(tt(2, "en"), "Total: €180 (€90 per person)");
+  assert.equal(tt(2, "ru"), "Итого: 180 € (90 € с человека)");
+  assert.equal(tt(3, "it"), "Totale: 255 € (85 € a persona)");
   assert.equal(tt(9, "it"), "");
   const odd = product(row("m2", { price_1: "100", price_2: "170", price_3: "170" }));
-  assert.equal(globalThis.CD.masterclass.totalText(odd, 3, "it"), "Totale 170 € (56,67 € a persona)");
+  assert.equal(globalThis.CD.masterclass.totalText(odd, 3, "it"), "Totale: 170 € (56,67 € a persona)");
   assert.equal(money.format(18000, "it"), "180 €");
 });
 
@@ -399,8 +399,8 @@ test("rule A: only price_1 filled -> linear, any size is N x price_1 (1, 7, 20, 
   assert.equal(cart.personsCap(product3(slim)), 999);
   // text, per-person price is identical
   require("../masterclass.js");
-  assert.equal(globalThis.CD.masterclass.totalText(p, 20, "it"), "Totale 1000 € (50 € a persona)");
-  assert.equal(globalThis.CD.masterclass.totalText(p, 7, "en"), "Total €350 (€50 per person)");
+  assert.equal(globalThis.CD.masterclass.totalText(p, 20, "it"), "Totale: 1000 € (50 € a persona)");
+  assert.equal(globalThis.CD.masterclass.totalText(p, 7, "en"), "Total: €350 (€50 per person)");
 });
 
 test("explicit tiers 1..8 disable rule A: 9 is not offered", () => {
@@ -425,8 +425,7 @@ test("unlimited default (seats_total blank): no seat cap, never sold out, numeri
   require("../masterclass.js");
   const { html, modals } = renderRows([row3("mc1", { price_1: "50", seats_booked: "7" })], "en");
   for (const out of [html, modals]) {
-    assert.match(out, /Seats available/);
-    assert.doesNotMatch(out, /seats left|Fully booked/);
+    assert.doesNotMatch(out, /Seats available|seats left|Fully booked/);   // schede di Anna: nessuna riga posti quando illimitati
     assert.match(out, /<input type="number" class="mc-persons-input" data-persons="mc1" min="1" max="999" step="1" inputmode="numeric"/);
     assert.match(out, /value="1">/);
     assert.doesNotMatch(out, /<select|<option|mc-hint/);
@@ -588,13 +587,13 @@ test("linear numeric field: clamp rules (0 / empty / NaN -> 1, above max -> max,
     field.value = raw;
     change({ type: "change", target: field });
     assert.equal(field.value, String(n), raw);
-    assert.match(totals[0].innerHTML, new RegExp("Totale " + (50 * n) + " €"), raw);
+    assert.match(totals[0].innerHTML, new RegExp("Totale: " + (50 * n) + " €"), raw);
   }
   // live typing: an empty / partial field is left alone while the total uses 1; above max is clamped
   field.value = "";
   change({ type: "input", target: field });
   assert.equal(field.value, "");
-  assert.match(totals[0].innerHTML, /Totale 50 €/);
+  assert.match(totals[0].innerHTML, /Totale: 50 €/);
   field.value = "90";
   change({ type: "input", target: field });
   assert.equal(field.value, "25");
@@ -604,16 +603,16 @@ test("linear numeric field: clamp rules (0 / empty / NaN -> 1, above max -> max,
   const again = renderRows([row3("mc1", { price_1: "50", seats_total: "30", seats_booked: "5" })], "ru");
   assert.match(again.html, /value="9"/);
   assert.match(again.html, /Максимум 25 человек/);
-  assert.match(again.html, /Итого 450 € \(50 € с человека\)/);
+  assert.match(again.html, /Итого: 450 € \(50 € с человека\)/);
   assert.ok(p);
 });
 
 test("linear unlimited render: no max hint, accessible label, per-person price in the total", () => {
   const { html, modals } = renderRows([row3("mc1", { price_1: "50" })], "en");
-  assert.match(html, /<label class="mc-persons">People\s*<input type="number"/);
+  assert.match(html, /<label class="mc-persons">Participants:\s*<input type="number"/);
   assert.doesNotMatch(html, /aria-describedby|mc-hint/);
   const two = globalThis.CD.masterclass.totalText(globalThis.CD.shop.products.mc1, 150, "en");
-  assert.equal(two, "Total €7500 (€50 per person)");
+  assert.equal(two, "Total: €7500 (€50 per person)");
   // hint ids differ between the card and the modal (same HTML lives in both)
   const lim = renderRows([row3("mc1", { price_1: "50", seats_total: "40" })], "en");
   assert.match(lim.html, /id="mc-hint-mc1-c"/);
@@ -707,13 +706,13 @@ test("render: card and modal show date/time/level, free seats, selector 1..N and
   const { n, html, modals } = renderRows([row("mc1", Object.assign({ name_it: "Titolo", name_en: "", seats_booked: "2" }, TIERS))], "en");
   assert.equal(n, 1);
   for (const out of [html, modals]) {
-    assert.match(out, /01\.01\.2099/);
+    assert.match(out, /January 1, 2099/);
     assert.match(out, /10:00/);
     assert.match(out, /6 seats left/);
     assert.match(out, /data-persons="mc1"/);
     assert.match(out, /<option value="6">6 people<\/option>/);
     assert.doesNotMatch(out, /<option value="7"/);
-    assert.match(out, /Total €100/);
+    assert.match(out, /Total: €100/);
     assert.match(out, /data-add-to-cart="mc1"/);
   }
   assert.match(html, /<h4>Titolo<\/h4>/);                         // fallback en -> it
@@ -737,10 +736,10 @@ test("render: legacy row keeps working (linear tiers, 'spots' text, selector up 
   const legacy = { id: "mc1", name_it: "L", date: "01.01.2099", time: "10", level: "b", spots: "Max 3 persone", price: "100€", img1: "" };
   const { n, html } = renderRows([legacy], "it");
   assert.equal(n, 1);
-  assert.match(html, /Max 3 persone/);
+  assert.doesNotMatch(html, /Max 3 persone/);   // il testo libero 'spots' dei fogli vecchi non e' piu' mostrato
   assert.match(html, /<option value="3">3 persone<\/option>/);
   assert.doesNotMatch(html, /<option value="4"/);
-  assert.match(html, /Totale 100 €/);
+  assert.match(html, /Totale: 100 €/);
   assert.equal(globalThis.CD.shop.products.mc1.tiersCents[2], 30000);
 });
 
@@ -784,7 +783,7 @@ test("render: selected persons are preserved across a re-render (language switch
   const totals = [{ getAttribute: () => "mc1", innerHTML: "" }];
   globalThis.document.querySelectorAll = (q) => (q === "[data-persons-total]" ? totals : [sel]);
   handlers[0]({ target: sel });
-  assert.match(totals[0].innerHTML, /Totale 255 € \(85 € a persona\)/);
+  assert.match(totals[0].innerHTML, /Totale: 255 € \(85 € a persona\)/);
   const second = renderRows([r], "ru");
   assert.match(second.html, /<option value="3" selected>3 человека<\/option>/);
 });

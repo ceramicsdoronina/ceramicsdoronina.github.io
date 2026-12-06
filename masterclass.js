@@ -57,6 +57,20 @@
     });
   }
 
+  // "12 dicembre 2026 | 11:00–13:15" nella lingua corrente (data non interpretabile: testo del foglio)
+  function whenText(date, time, lang) {
+    let d = String(date || "").trim();
+    const parts = CD.util.parseEventDateParts ? CD.util.parseEventDateParts(d) : null;
+    if (parts) {
+      try {
+        d = new Intl.DateTimeFormat(lang, { day: "numeric", month: "long", year: "numeric", timeZone: "UTC" })
+          .format(new Date(Date.UTC(parts.y, parts.m - 1, parts.d)));
+      } catch (e) { /* resta il testo del foglio */ }
+    }
+    const t = String(time || "").trim().replace(/\s*[-–]\s*/, "–");
+    return d && t ? d + " | " + t : d || t;
+  }
+
   // Selettore persone + totale/prezzo a persona (testo grezzo: chi lo inserisce nell'HTML usa esc()).
   function totalText(p, n, lang) {
     const tr = (key) => (window.CD?.i18n?.t?.(key, lang)) || "";
@@ -99,14 +113,14 @@
       const hint = limited
         ? `<span class="mc-hint" id="${hintId}">${esc(CD.util.personsMaxHint(cap, lang, (key, l) => window.CD.i18n.t(key, l)))}</span>`
         : "";
-      control = `<label class="mc-persons">${esc(tr("masterclass.persons"))}
+      control = `<label class="mc-persons">${esc(tr("masterclass.persons"))}:
         <input type="number" class="mc-persons-input" data-persons="${pid}" min="1" max="${cap}" step="1" inputmode="numeric" autocomplete="off" value="${n}"${limited ? ` aria-describedby="${hintId}"` : ""}>
       </label>${hint}`;
     } else {
       const options = CD.cart.offeredPersons(p).map((k) =>
         `<option value="${k}"${k === n ? " selected" : ""}>${esc(CD.util.personsLabel(k, lang, (key, l) => window.CD.i18n.t(key, l)))}</option>`
       ).join("");
-      control = `<label class="mc-persons">${esc(tr("masterclass.persons"))}
+      control = `<label class="mc-persons">${esc(tr("masterclass.persons"))}:
         <select data-persons="${pid}" aria-label="${esc(tr("masterclass.persons"))}">${options}</select>
       </label>`;
     }
@@ -227,10 +241,15 @@
       const time = mc.time || "";
       const level = mc.level || "";
 
-      let metaHtml = "";
-      if (date || time) metaHtml += `<p><strong>${esc(date)}</strong>${time ? " · " + esc(time) : ""}</p>`;
-      if (level) metaHtml += `<p>${esc(level)}</p>`;
-      metaHtml += seatsHtml(mc, p, lang, esc);
+      // testo della scheda (richiesta di Anna): Incluso / Prossima masterclass / Livello / Costo, poi partecipanti e totale
+      const perPerson = p.priceCents ? CD.util.fillTemplate(tr("masterclass.costPer", "{price}"), { price: CD.money.format(p.priceCents, lang) }) : "";
+      const levelText = level && /^(beginner|any|all|tutti|любой)$/i.test(String(level).trim()) ? tr("masterclass.levelAll", level) : level;
+      let metaHtml = `<p class="mc-line"><strong>${esc(tr("masterclass.incLabel"))}</strong> ${esc(tr("masterclass.incText"))}</p>`;
+      if (date || time) metaHtml += `<p class="mc-line"><strong>${esc(tr("masterclass.nextLabel"))}</strong><br>${esc(whenText(date, time, lang))}</p>`;
+      if (levelText) metaHtml += `<p class="mc-line"><strong>${esc(tr("masterclass.levelLabel"))}</strong> ${esc(levelText)}</p>`;
+      if (perPerson) metaHtml += `<p class="mc-line"><strong>${esc(tr("masterclass.costLabel"))}</strong> ${esc(perPerson)}</p>`;
+      // posti: solo se tracciati davvero (non il testo libero "Max 6 persone" dei fogli vecchi) o se completo
+      if (p.sold || (!p.legacy && p.seatsFree !== null)) metaHtml += seatsHtml(mc, p, lang, esc);
       const bookHtmlCard = bookingHtml(p, lang, esc, "c");
       const bookHtmlModal = bookingHtml(p, lang, esc, "m");
 
