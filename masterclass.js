@@ -230,7 +230,7 @@
 
   // Calendario (mese) con i giorni prenotabili, orari del giorno scelto, poi persone e pulsante "Prenota".
   // Stato scelto (giorno, mese mostrato, sessione) conservato fra i re-render (cambio lingua, dati live in ritardo).
-  const stdState = { day: "", month: "", id: "" };
+  const stdState = { kind: "", day: "", month: "", id: "" };
   let stdSessions = [];
 
   const pad2 = (n) => String(n).padStart(2, "0");
@@ -261,13 +261,13 @@
   }
 
   function drawStandard(lang) {
-    const grid = document.getElementById("standard-grid");
+    const grid = document.getElementById("std-modal-body");
     if (!grid) return;
     const esc = CD.util.escapeHtml;
     const tr = (key) => (window.CD?.i18n?.t?.(key, lang)) || "";
     // giorni con sessioni (open = almeno una con posti liberi)
     const days = new Map();
-    stdSessions.forEach((s) => {
+    stdSessions.filter((s) => s.kind === stdState.kind).forEach((s) => {
       const d = days.get(s.date) || { open: false, list: [] };
       d.list.push(s);
       if (s.seatsFree > 0) d.open = true;
@@ -305,7 +305,7 @@
     const desc = kind ? `<p class="std-desc">${esc(stdMsg(lang, kind.short))}</p>` : "";
     const cost = CD.util.fillTemplate(tr("masterclass.costPer"), { price: CD.money.format(stdSessions[0].priceCents, lang) });
 
-    grid.innerHTML = `<div class="std-widget card">
+    grid.innerHTML = `<div class="std-widget">
       <h4 class="std-step">${esc(stdMsg(lang, "stdStep1"))}</h4>
       <div class="std-cal">
         <div class="std-nav">
@@ -324,20 +324,89 @@
     </div>`;
   }
 
+  // Apre il calendario (pop-up) del tipo scelto.
+  function openStandard(kind, lang) {
+    const modal = document.getElementById("std-modal");
+    if (!modal) return;
+    const k = STD_KINDS.find((x) => x.kind === kind);
+    if (stdState.kind !== kind) { stdState.day = ""; stdState.month = ""; stdState.id = ""; }
+    stdState.kind = kind;
+    const title = modal.querySelector("[data-std-title]");
+    if (title && k) title.textContent = stdMsg(lang, k.name);
+    drawStandard(lang);
+    CD.util.openModal(modal);
+  }
+
+  // Due schede (mano, tornio) con foto; "Prenota" apre il calendario in un pop-up.
   // Ritorna il numero di sessioni offerte (0: il blocco e' nascosto).
   function renderStandard(lang) {
     const box = document.getElementById("standard-workshops");
     const grid = document.getElementById("standard-grid");
     if (!box || !grid) return 0;
+    const esc = CD.util.escapeHtml;
+    const tr = (key) => (window.CD?.i18n?.t?.(key, lang)) || "";
     // le date arrivano dal server, che ha gia' tolto quelle del foglio DateNoWorkshop
     const list = Array.isArray(window.__standardSessions) ? window.__standardSessions : [];
     stdSessions = list.filter((s) => !CD.util.isPastEvent(s.date));
-    grid.innerHTML = "";
     stdSessions.forEach(registerStandard);
-    if (stdSessions.length) drawStandard(lang);
+    const modalRoot = document.getElementById("masterclass-modal-container");
+    const wasOpen = !!(modalRoot && modalRoot.querySelector && modalRoot.querySelector(".modal.open"));
+    grid.innerHTML = "";
+    if (modalRoot) modalRoot.innerHTML = "";
+    box.hidden = stdSessions.length === 0;
+    if (!stdSessions.length) return 0;
+
+    const cost = CD.util.fillTemplate(tr("masterclass.costPer"), { price: CD.money.format(stdSessions[0].priceCents, lang) });
+    const buyLabel = tr("masterclass.book") || "Prenota";
+    STD_KINDS.forEach((k) => {
+      const hasOpen = stdSessions.some((s) => s.kind === k.kind && s.seatsFree > 0);
+      const card = document.createElement("article");
+      card.className = "card std-card";
+      card.innerHTML = `
+        <div class="media media-single"><img src="${esc(IMG_DIR + "/" + k.img)}" alt="${esc(stdMsg(lang, k.name))}" loading="lazy" decoding="async"></div>
+        <div class="body">
+          <h4>${esc(stdMsg(lang, k.name))}</h4>
+          <p>${esc(stdMsg(lang, k.short))}</p>
+          <p class="mc-line"><strong>${esc(tr("masterclass.incLabel"))}</strong> ${esc(tr("masterclass.incText"))}</p>
+          <p class="mc-line"><strong>${esc(tr("masterclass.costLabel"))}</strong> ${esc(cost)}</p>
+          <div class="card-actions">${hasOpen
+            ? `<button class="card-btn primary" type="button" data-std-open="${esc(k.kind)}">${esc(buyLabel)}</button>`
+            : `<p class="mc-seats mc-seats--full">${esc(stdMsg(lang, "stdNoDates"))}</p>`}</div>
+        </div>`;
+      grid.appendChild(card);
+    });
+
+    if (modalRoot) {
+      const modal = document.createElement("div");
+      modal.className = "modal";
+      modal.id = "std-modal";
+      modal.innerHTML = `
+        <div class="modal-dialog std-dialog">
+          <div class="modal-header">
+            <h2 class="vase-title" data-std-title></h2>
+            <button type="button" data-modal-close aria-label="${esc(tr("modal.close") || "Close")}">×</button>
+          </div>
+          <div class="modal-body"><div class="std-modal-inner" id="std-modal-body"></div></div>
+        </div>`;
+      modalRoot.appendChild(modal);
+      // cambio lingua con il pop-up aperto: lo si ridisegna
+      if (wasOpen && stdState.kind) openStandard(stdState.kind, lang);
+    }
+
     if (!grid.dataset.stdBound) {
       grid.dataset.stdBound = "1";
       grid.addEventListener("click", (e) => {
+        const b = e.target && e.target.closest ? e.target.closest("[data-std-open]") : null;
+        if (b) openStandard(b.getAttribute("data-std-open"), CD.i18n.getCurrentLang());
+      });
+    }
+    const root = document.getElementById("masterclass-modal-container");
+    if (root && !root.dataset.stdBound) {
+      root.dataset.stdBound = "1";
+      root.addEventListener("click", (e) => {
+        const add = e.target && e.target.closest ? e.target.closest("[data-add-to-cart]") : null;
+        // aggiunto al carrello: il pop-up si chiude (l'handler globale legge ancora persone e id dal pulsante)
+        if (add) { const m = document.getElementById("std-modal"); if (m) setTimeout(() => m.classList.remove("open"), 0); return; }
         const t = e.target && e.target.closest ? e.target.closest("[data-std-day], [data-std-session], [data-std-nav]") : null;
         if (!t || t.disabled) return;
         if (t.hasAttribute("data-std-day")) { stdState.day = t.getAttribute("data-std-day"); stdState.id = ""; }
@@ -349,9 +418,8 @@
         }
         drawStandard(CD.i18n.getCurrentLang());
       });
+      bindPersonsDelegate(root);
     }
-    bindPersonsDelegate(grid);
-    box.hidden = stdSessions.length === 0;
     return stdSessions.length;
   }
 
@@ -373,6 +441,7 @@
     render,
     bookingHtml,
     seatsHtml,
-    totalText
+    totalText,
+    openStandard
   };
 })();

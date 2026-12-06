@@ -565,8 +565,8 @@ test("pending marker has no age TTL", () => {
 // ── rendering (DOM finto) ──
 function fakeDom() {
   const el = (extra) => Object.assign({ innerHTML: "", children: [], dataset: {}, hidden: false, className: "", id: "",
-    appendChild(c) { this.children.push(c); }, addEventListener() {}, setAttribute() {}, querySelector() { return null; } }, extra);
-  const nodes = { "standard-workshops": el({ hidden: true }), "standard-grid": el() };
+    appendChild(c) { this.children.push(c); }, addEventListener() {}, setAttribute() {}, querySelector() { return null; }, classList: { add() {}, remove() {} } }, extra);
+  const nodes = { "standard-workshops": el({ hidden: true }), "standard-grid": el(), "masterclass-modal-container": el(), "std-modal-body": el(), "std-modal": el() };
   globalThis.document = {
     getElementById: (id) => nodes[id] || null,
     createElement: () => el(),
@@ -581,27 +581,38 @@ function renderStd(sessions, lang) {
   globalThis.CD.shop = { products: {}, addProduct() {}, showNotice() {} };
   globalThis.__standardSessions = sessions;
   const n = globalThis.CD.masterclass.render([], lang);
-  return { n, nodes, html: nodes["standard-grid"].innerHTML };
+  return { n, nodes, cards: nodes["standard-grid"].children.map((c) => c.innerHTML).join("\n") };
 }
 
-test("standard render: month calendar with the bookable days, times of the chosen day, products registered as bookings of 1..6 persons", () => {
+test("standard render: two cards with photo and a Book button each; the calendar is the pop-up of the chosen kind", () => {
   require("../masterclass.js");
-  const { n, nodes, html } = renderStd([
+  const { n, nodes, cards } = renderStd([
     SESSION("sh-20990102", "sh", "2099-01-02", 6), SESSION("sw-20990102", "sw", "2099-01-02", 2),
     SESSION("sh-20990103", "sh", "2099-01-03", 0), SESSION("sw-20990103", "sw", "2099-01-03", 0),
     SESSION("sh-20990109", "sh", "2099-01-09", 6),
   ], "en");
   assert.equal(n, 5);
   assert.equal(nodes["standard-workshops"].hidden, false);
+  assert.equal(nodes["standard-grid"].children.length, 2);
+  assert.match(cards, /images\/masterclass\/handbuilding\.jpg/);
+  assert.match(cards, /images\/masterclass\/wheel\.jpg/);
+  assert.match(cards, /data-std-open="sh"/);
+  assert.match(cards, /data-std-open="sw"/);
+  assert.match(cards, /Price:<\/strong> €45 per person/);
+  assert.doesNotMatch(cards, /every Friday|2 hours 15/, "the schedule is written once, above");
+  assert.equal(nodes["masterclass-modal-container"].children.length, 1);
+  // pop-up of the hand-building kind
+  globalThis.CD.util.openModal = () => {};
+  globalThis.CD.masterclass.openStandard("sh", "en");
+  const html = nodes["std-modal-body"].innerHTML;
   assert.match(html, /January 2099/);
   assert.match(html, /<button type="button" class="std-day std-day--avail is-sel" data-std-day="2099-01-02"/);
   assert.match(html, /data-std-day="2099-01-09"/);
   assert.doesNotMatch(html, /data-std-day="2099-01-03"/, "a fully booked day is not offered");
   assert.doesNotMatch(html, /data-std-day="2099-01-05"/, "a day without sessions is not offered");
-  // times of the chosen day: both kinds at 11:00, seats shown, first kind selected
   assert.match(html, /data-std-session="sh-20990102"[^>]*aria-pressed="true"/);
+  assert.doesNotMatch(html, /sw-20990102/, "only the sessions of the chosen kind");
   assert.match(html, /<strong>11:00–13:15<\/strong><span>Hand-building<\/span><small>6 seats left<\/small>/);
-  assert.match(html, /<small>2 seats left<\/small>/);
   assert.match(html, /data-add-to-cart="sh-20990102"/);
   const p = globalThis.CD.shop.products["sw-20990102"];
   assert.equal(p.maxQty, 2);
@@ -609,6 +620,9 @@ test("standard render: month calendar with the bookable days, times of the chose
   assert.equal(globalThis.CD.cart.tierCents(globalThis.CD.shop.products["sh-20990102"], 3), 13500);
   assert.equal(globalThis.CD.cart.tierCents(globalThis.CD.shop.products["sh-20990102"], 7), null);
   assert.equal(globalThis.CD.shop.products["sh-20990102"].titles.it, "Modellazione a mano – 2 gennaio 2099 | 11:00–13:15");
+  // the wheel kind shows its own 2-seat session
+  globalThis.CD.masterclass.openStandard("sw", "en");
+  assert.match(nodes["std-modal-body"].innerHTML, /<small>2 seats left<\/small>/);
 });
 
 test("standard render: hidden without sessions or with past dates only", () => {
