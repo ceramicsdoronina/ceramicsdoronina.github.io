@@ -337,6 +337,24 @@
     CD.util.openModal(modal);
   }
 
+  // Pop-up informativo: descrizione, cosa e' incluso e costo.
+  function openStandardInfo(kind, lang) {
+    const modal = document.getElementById("std-modal");
+    const body = document.getElementById("std-modal-body");
+    const k = STD_KINDS.find((x) => x.kind === kind);
+    if (!modal || !body || !k) return;
+    const esc = CD.util.escapeHtml;
+    const tr = (key) => (window.CD?.i18n?.t?.(key, lang)) || "";
+    const price = stdSessions[0] ? stdSessions[0].priceCents : 4500;
+    const cost = CD.util.fillTemplate(tr("masterclass.costPer"), { price: CD.money.format(price, lang) });
+    const title = modal.querySelector("[data-std-title]");
+    if (title) title.textContent = stdMsg(lang, k.name);
+    body.innerHTML = `<p>${esc(stdMsg(lang, k.short))}</p>
+      <p><strong>${esc(tr("masterclass.incLabel"))}</strong> ${esc(tr("masterclass.incText"))}</p>
+      <p><strong>${esc(tr("masterclass.costLabel"))}</strong> ${esc(cost)}</p>`;
+    CD.util.openModal(modal);
+  }
+
   // Due schede (mano, tornio) con foto; "Prenota" apre il calendario in un pop-up.
   // Ritorna il numero di sessioni offerte (0: il blocco e' nascosto).
   function renderStandard(lang) {
@@ -367,11 +385,11 @@
         <div class="body">
           <h4>${esc(stdMsg(lang, k.name))}</h4>
           <p>${esc(stdMsg(lang, k.short))}</p>
-          <p class="mc-line"><strong>${esc(tr("masterclass.incLabel"))}</strong> ${esc(tr("masterclass.incText"))}</p>
-          <p class="mc-line"><strong>${esc(tr("masterclass.costLabel"))}</strong> ${esc(cost)}</p>
+          <div class="card-price"><span class="price-current">${esc(cost)}</span></div>
           <div class="card-actions">${hasOpen
             ? `<button class="card-btn primary" type="button" data-std-open="${esc(k.kind)}">${esc(buyLabel)}</button>`
-            : `<p class="mc-seats mc-seats--full">${esc(stdMsg(lang, "stdNoDates"))}</p>`}</div>
+            : `<p class="mc-seats mc-seats--full">${esc(stdMsg(lang, "stdNoDates"))}</p>`}
+            <button class="card-btn secondary" type="button" data-std-info="${esc(k.kind)}">${esc(tr("masterclass.details") || "Info")}</button></div>
         </div>`;
       grid.appendChild(card);
     });
@@ -396,6 +414,8 @@
     if (!grid.dataset.stdBound) {
       grid.dataset.stdBound = "1";
       grid.addEventListener("click", (e) => {
+        const i = e.target && e.target.closest ? e.target.closest("[data-std-info]") : null;
+        if (i) { openStandardInfo(i.getAttribute("data-std-info"), CD.i18n.getCurrentLang()); return; }
         const b = e.target && e.target.closest ? e.target.closest("[data-std-open]") : null;
         if (b) openStandard(b.getAttribute("data-std-open"), CD.i18n.getCurrentLang());
       });

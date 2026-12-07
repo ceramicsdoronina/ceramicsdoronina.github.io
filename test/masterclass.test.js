@@ -598,7 +598,8 @@ test("standard render: two cards with photo and a Book button each; the calendar
   assert.match(cards, /images\/masterclass\/wheel\.jpg/);
   assert.match(cards, /data-std-open="sh"/);
   assert.match(cards, /data-std-open="sw"/);
-  assert.match(cards, /Price:<\/strong> €45 per person/);
+  assert.match(cards, /price-current">€45 per person/);
+  assert.match(cards, /data-std-info="sh"/);
   assert.doesNotMatch(cards, /every Friday|2 hours 15/, "the schedule is written once, above");
   assert.equal(nodes["masterclass-modal-container"].children.length, 1);
   // pop-up of the hand-building kind
