@@ -389,7 +389,7 @@
           <div class="card-actions">${hasOpen
             ? `<button class="card-btn primary" type="button" data-std-open="${esc(k.kind)}">${esc(buyLabel)}</button>`
             : `<p class="mc-seats mc-seats--full">${esc(stdMsg(lang, "stdNoDates"))}</p>`}
-            <button class="card-btn secondary" type="button" data-std-info="${esc(k.kind)}">${esc(tr("masterclass.details") || "Info")}</button></div>
+            <button class="card-btn secondary" type="button" data-std-info="${esc(k.kind)}">${esc(stdMsg(lang, "stdInfo"))}</button></div>
         </div>`;
       grid.appendChild(card);
     });
