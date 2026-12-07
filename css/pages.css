@@ -510,3 +510,7 @@
 
 #standard-grid{ gap:24px 160px; }
 @media (max-width:900px){ #standard-grid{ gap:24px; } }
+
+#standard-grid{ gap:24px 280px; }
+@media (max-width:1100px){ #standard-grid{ gap:24px 80px; } }
+@media (max-width:900px){ #standard-grid{ gap:24px; } }
