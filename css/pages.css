@@ -507,3 +507,6 @@
 @media (max-width:640px){ #standard-grid{ grid-template-columns:1fr; } }
 
 #standard-grid{ gap:24px 72px; }
+
+#standard-grid{ gap:24px 160px; }
+@media (max-width:900px){ #standard-grid{ gap:24px; } }
