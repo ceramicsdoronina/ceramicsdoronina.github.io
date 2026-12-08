@@ -571,6 +571,7 @@ function fakeDom() {
     getElementById: (id) => nodes[id] || null,
     createElement: () => el(),
     addEventListener() {},
+    querySelector: () => null,
     querySelectorAll: () => []
   };
   return nodes;
@@ -601,7 +602,7 @@ test("standard render: two cards with photo and a Book button each; the calendar
   assert.match(cards, /price-current">€45 per person/);
   assert.match(cards, /data-std-info="sh"/);
   assert.doesNotMatch(cards, /every Friday|2 hours 15/, "the schedule is written once, above");
-  assert.equal(nodes["masterclass-modal-container"].children.length, 1);
+  assert.equal(nodes["masterclass-modal-container"].children.length, 2);   // finestra info + calendario
   // pop-up of the hand-building kind
   globalThis.CD.util.openModal = () => {};
   globalThis.CD.masterclass.openStandard("sh", "en");

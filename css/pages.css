@@ -521,3 +521,27 @@
   .contact-block > h3{ max-width:none; margin-left:0; margin-right:0; }
   .contact-map{ width:100%; margin:0; }
 }
+
+/* pulsante "Dettagli" accanto a "Scrivimi" (sfondo bianco, bordo bordeaux) */
+.pill-btn.workshops-more{ width:auto; min-width:160px; padding:8px 18px; justify-content:center; background:#fff; border:1px solid var(--btn-primary); color:var(--btn-primary); cursor:pointer; }
+.pill-btn.workshops-more .pill-text{ font-size:16px; color:var(--btn-primary); }
+.pill-btn.workshops-more:hover{ background:#fef2f2; }
+
+/* finestra informativa sui workshop */
+.info-dialog{ max-width:520px; }
+.info-body h4{ margin:18px 0 8px; font-size:17px; padding-top:14px; border-top:1px solid var(--border); }
+.info-body h4:first-child{ margin-top:4px; border-top:0; padding-top:0; }
+.info-body ul{ margin:0; padding-left:20px; }
+.info-body p{ margin:6px 0; }
+.info-tiles{ display:grid; grid-template-columns:1fr 1fr; gap:10px; margin:16px 0 4px; }
+.info-tiles div{ border:1px solid var(--border); border-radius:12px; padding:10px 12px; background:#faf8f5; }
+.info-tiles small{ display:block; color:var(--muted); font-size:12px; }
+.info-days{ list-style:none; padding-left:0 !important; }
+.info-row{ display:flex; justify-content:space-between; padding:9px 12px; margin-bottom:6px; border-radius:10px; background:#faf8f5; }
+.info-note{ color:var(--muted); font-size:.92em; }
+.info-checks{ list-style:none; padding-left:0 !important; }
+.info-checks li{ padding:3px 0 3px 22px; position:relative; }
+.info-checks li::before{ content:"✓"; position:absolute; left:0; color:var(--btn-primary); }
+.info-body .card-actions{ margin-top:18px; }
+.info-body .card-btn.primary, .std-widget .card-actions .card-btn.primary{ width:100%; flex:none; padding:14px; }
+.std-tagline{ margin:10px 0 0; text-align:center; color:var(--muted); font-size:.9em; }

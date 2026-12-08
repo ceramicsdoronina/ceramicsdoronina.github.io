@@ -300,10 +300,9 @@
     const p = stdState.id ? window.CD?.shop?.products?.[stdState.id] : null;
     const canBuy = !!(p && window.CD?.shop?.addProduct && !p.sold && CD.cart.personsCap(p));
     const book = p ? bookingHtml(p, lang, esc, "s") +
-      (canBuy ? `<div class="card-actions"><button class="card-btn primary" type="button" data-add-to-cart="${esc(p.id)}">${esc(tr("masterclass.book") || "Prenota")}</button></div>` : "") : "";
+      (canBuy ? `<div class="card-actions"><button class="card-btn primary" type="button" data-add-to-cart="${esc(p.id)}">${esc(stdMsg(lang, "infoBook"))}</button></div><p class="std-tagline">${esc(stdMsg(lang, "infoTagline"))}</p>` : "") : "";
     const kind = STD_KINDS.find((x) => stdState.id.startsWith(x.kind + "-"));
     const desc = kind ? `<p class="std-desc">${esc(stdMsg(lang, kind.short))}</p>` : "";
-    const cost = CD.util.fillTemplate(tr("masterclass.costPer"), { price: CD.money.format(stdSessions[0].priceCents, lang) });
 
     grid.innerHTML = `<div class="std-widget">
       <h4 class="std-step">${esc(stdMsg(lang, "stdStep1"))}</h4>
@@ -319,7 +318,6 @@
       <h4 class="std-step">${esc(stdMsg(lang, "stdStep2"))}</h4>
       <div class="std-times">${times}</div>
       ${desc}
-      <p class="mc-line"><strong>${esc(tr("masterclass.costLabel"))}</strong> ${esc(cost)}</p>
       <div data-std-book>${book}</div>
     </div>`;
   }
@@ -337,22 +335,59 @@
     CD.util.openModal(modal);
   }
 
-  // Pop-up informativo: descrizione, cosa e' incluso e costo.
-  function openStandardInfo(kind, lang) {
-    const modal = document.getElementById("std-modal");
-    const body = document.getElementById("std-modal-body");
-    const k = STD_KINDS.find((x) => x.kind === kind);
-    if (!modal || !body || !k) return;
+  // Finestra informativa sui workshop (tipi, formati, orari, cosa e' incluso).
+  function infoHtml(lang) {
     const esc = CD.util.escapeHtml;
-    const tr = (key) => (window.CD?.i18n?.t?.(key, lang)) || "";
-    const price = stdSessions[0] ? stdSessions[0].priceCents : 4500;
-    const cost = CD.util.fillTemplate(tr("masterclass.costPer"), { price: CD.money.format(price, lang) });
-    const title = modal.querySelector("[data-std-title]");
-    if (title) title.textContent = stdMsg(lang, k.name);
-    body.innerHTML = `<p>${esc(stdMsg(lang, k.short))}</p>
-      <p><strong>${esc(tr("masterclass.incLabel"))}</strong> ${esc(tr("masterclass.incText"))}</p>
-      <p><strong>${esc(tr("masterclass.costLabel"))}</strong> ${esc(cost)}</p>`;
-    CD.util.openModal(modal);
+    const t = (k) => esc(stdMsg(lang, k));
+    const tr = (key) => esc((window.CD?.i18n?.t?.(key, lang)) || "");
+    const li = (keys) => "<ul>" + keys.map((k) => `<li>${t(k)}</li>`).join("") + "</ul>";
+    const day = (k, time) => `<li class="info-row"><span>${t(k)}</span><strong>${time}</strong></li>`;
+    return `<div class="info-body">
+      <h4>${t("typesTitle")}</h4>${li(["type1", "type2"])}
+      <h4>${t("formatsTitle")}</h4>${li(["format1", "format2", "format3"])}
+      <div class="info-tiles">
+        <div><small>${t("infoDuration")}</small><strong>${t("infoDurationVal")}</strong></div>
+        <div><small>${t("infoLevel")}</small><strong>${t("infoLevelVal")}</strong></div>
+      </div>
+      <h4>${t("groupTitle")}</h4>
+      <ul class="info-days">${day("infoDay1", "18:00")}${day("infoDay2", "11:00")}${day("infoDay3", "11:00")}</ul>
+      <p class="info-note">${t("infoOnRequest")}</p>
+      <h4>${t("infoIncTitle")}</h4>
+      <ul class="info-checks">${["infoInc1", "infoInc2", "infoInc3", "infoInc4", "infoInc5"].map((k) => `<li>${t(k)}</li>`).join("")}</ul>
+      <h4>${t("infoReadyTitle")}</h4>
+      <p>${t("infoReadyText")}</p>
+      <p class="info-note"><strong>${t("infoAddressLabel")}:</strong> ${tr("contact.addressValue")}</p>
+      <div class="card-actions"><button type="button" class="card-btn primary" data-info-book>${t("infoBook")}</button></div>
+      <p class="std-tagline">${t("infoTagline")}</p>
+    </div>`;
+  }
+
+  function buildInfoModal(modalRoot, lang) {
+    const esc = CD.util.escapeHtml;
+    const modal = document.createElement("div");
+    modal.className = "modal";
+    modal.id = "info-modal";
+    modal.innerHTML = `
+      <div class="modal-dialog std-dialog info-dialog">
+        <div class="modal-header">
+          <h2 class="vase-title">${esc(stdMsg(lang, "infoTitle"))}</h2>
+          <button type="button" data-modal-close aria-label="${esc((window.CD?.i18n?.t?.("modal.close", lang)) || "Close")}">×</button>
+        </div>
+        <div class="modal-body"><div class="std-modal-inner">${infoHtml(lang)}</div></div>
+      </div>`;
+    modalRoot.appendChild(modal);
+    modal.addEventListener("click", (e) => {
+      if (e.target && e.target.closest && e.target.closest("[data-info-book]")) {
+        modal.classList.remove("open");
+        const box = document.getElementById("standard-workshops");
+        if (box && !box.hidden && box.scrollIntoView) box.scrollIntoView({ behavior: "smooth", block: "start" });
+      }
+    });
+  }
+
+  function openInfo() {
+    const modal = document.getElementById("info-modal");
+    if (modal) CD.util.openModal(modal);
   }
 
   // Due schede (mano, tornio) con foto; "Prenota" apre il calendario in un pop-up.
@@ -370,7 +405,9 @@
     const modalRoot = document.getElementById("masterclass-modal-container");
     const wasOpen = !!(modalRoot && modalRoot.querySelector && modalRoot.querySelector(".modal.open"));
     grid.innerHTML = "";
-    if (modalRoot) modalRoot.innerHTML = "";
+    if (modalRoot) { modalRoot.innerHTML = ""; buildInfoModal(modalRoot, lang); }
+    const pageBtn = document.querySelector("[data-workshops-info]");
+    if (pageBtn && !pageBtn.dataset.bound) { pageBtn.dataset.bound = "1"; pageBtn.addEventListener("click", openInfo); }
     box.hidden = stdSessions.length === 0;
     if (!stdSessions.length) return 0;
 
@@ -415,7 +452,7 @@
       grid.dataset.stdBound = "1";
       grid.addEventListener("click", (e) => {
         const i = e.target && e.target.closest ? e.target.closest("[data-std-info]") : null;
-        if (i) { openStandardInfo(i.getAttribute("data-std-info"), CD.i18n.getCurrentLang()); return; }
+        if (i) { openInfo(); return; }
         const b = e.target && e.target.closest ? e.target.closest("[data-std-open]") : null;
         if (b) openStandard(b.getAttribute("data-std-open"), CD.i18n.getCurrentLang());
       });
