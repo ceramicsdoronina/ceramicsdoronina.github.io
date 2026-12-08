@@ -514,3 +514,10 @@
 #standard-grid{ gap:24px 280px; }
 @media (max-width:1100px){ #standard-grid{ gap:24px 80px; } }
 @media (max-width:900px){ #standard-grid{ gap:24px; } }
+
+/* contatti: stessi margini laterali delle altre sezioni (testo a sinistra, mappa fino al margine destro) */
+@media (min-width: 769px){
+  .contact-grid-2{ max-width:none; margin-left:0; margin-right:0; }
+  .contact-block > h3{ max-width:none; margin-left:0; margin-right:0; }
+  .contact-map{ width:100%; margin:0; }
+}
