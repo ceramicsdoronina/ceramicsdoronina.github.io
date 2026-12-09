@@ -335,29 +335,41 @@
     CD.util.openModal(modal);
   }
 
+  const ICON = {
+    group: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><circle cx="17" cy="9" r="2.5"/><path d="M3 19c0-3.3 2.7-5.5 6-5.5s6 2.2 6 5.5M15 14c3 0 6 1.6 6 5"/></svg>',
+    one: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="8" r="3.5"/><path d="M5 20c0-4 3.1-6.5 7-6.5s7 2.5 7 6.5"/></svg>',
+    two: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>',
+    clock: '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.5"/><path d="M12 7v5l3 2"/></svg>',
+    cap: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M2 9l10-5 10 5-10 5z"/><path d="M6 11.5V16c0 1.5 2.7 3 6 3s6-1.5 6-3v-4.5"/></svg>',
+    cal: '<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M8 3v4M16 3v4"/></svg>',
+    pin: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s-6.5-6-6.5-11a6.5 6.5 0 0 1 13 0c0 5-6.5 11-6.5 11z"/><circle cx="12" cy="10" r="2.3"/></svg>'
+  };
+
   // Finestra informativa sui workshop (tipi, formati, orari, cosa e' incluso).
   function infoHtml(lang) {
     const esc = CD.util.escapeHtml;
     const t = (k) => esc(stdMsg(lang, k));
     const tr = (key) => esc((window.CD?.i18n?.t?.(key, lang)) || "");
-    const li = (keys) => "<ul>" + keys.map((k) => `<li>${t(k)}</li>`).join("") + "</ul>";
-    const day = (k, time) => `<li class="info-row"><span>${t(k)}</span><strong>${time}</strong></li>`;
+    const bullets = (keys) => '<ul class="info-bullets">' + keys.map((k) => `<li>${t(k)}</li>`).join("") + "</ul>";
+    const fmt = (icon, k) => `<li>${ICON[icon]}<span>${t(k)}</span></li>`;
+    const day = (k, time) => `<li class="info-row">${ICON.cal}<span>${t(k)}</span><strong>${time}</strong></li>`;
     return `<div class="info-body">
-      <h4>${t("typesTitle")}</h4>${li(["type1", "type2"])}
-      <h4>${t("formatsTitle")}</h4>${li(["format1", "format2", "format3"])}
+      <section><h4>${t("typesTitle").replace(/:$/, "")}</h4>${bullets(["type1", "type2"])}</section>
+      <section><h4>${t("formatsTitle").replace(/:$/, "")}</h4>
+        <ul class="info-formats">${fmt("group", "format1")}${fmt("one", "format2")}${fmt("two", "format3")}</ul></section>
       <div class="info-tiles">
-        <div><small>${t("infoDuration")}</small><strong>${t("infoDurationVal")}</strong></div>
-        <div><small>${t("infoLevel")}</small><strong>${t("infoLevelVal")}</strong></div>
+        <div>${ICON.clock}<span><small>${t("infoDuration")}</small><strong>${t("infoDurationVal")}</strong></span></div>
+        <div>${ICON.cap}<span><small>${t("infoLevel")}</small><strong>${t("infoLevelVal")}</strong></span></div>
       </div>
-      <h4>${t("groupTitle")}</h4>
-      <ul class="info-days">${day("infoDay1", "18:00")}${day("infoDay2", "11:00")}${day("infoDay3", "11:00")}</ul>
-      <p class="info-note">${t("infoOnRequest")}</p>
-      <h4>${t("infoIncTitle")}</h4>
-      <ul class="info-checks">${["infoInc1", "infoInc2", "infoInc3", "infoInc4", "infoInc5"].map((k) => `<li>${t(k)}</li>`).join("")}</ul>
-      <h4>${t("infoReadyTitle")}</h4>
-      <p>${t("infoReadyText")}</p>
-      <p class="info-note"><strong>${t("infoAddressLabel")}:</strong> ${tr("contact.addressValue")}</p>
-      <div class="card-actions"><button type="button" class="card-btn primary" data-info-book>${t("infoBook")}</button></div>
+      <section><h4>${t("groupTitle").replace(/:$/, "")}</h4>
+        <ul class="info-days">${day("infoDay1", "18:00")}${day("infoDay2", "11:00")}${day("infoDay3", "11:00")}</ul>
+        <p class="info-note">${t("infoOnRequest")}</p></section>
+      <section><h4>${t("infoIncTitle")}</h4>
+        <ul class="info-checks">${["infoInc1", "infoInc2", "infoInc3", "infoInc4", "infoInc5"].map((k) => `<li>${t(k)}</li>`).join("")}</ul></section>
+      <section><h4>${t("infoReadyTitle")}</h4>
+        <p>${t("infoReadyText")}</p>
+        <p class="info-addr">${ICON.pin}<span><small>${t("infoAddressLabel")}</small>${tr("contact.addressValue")}</span></p></section>
+      <button type="button" class="info-book" data-info-book>${t("infoBook")}</button>
       <p class="std-tagline">${t("infoTagline")}</p>
     </div>`;
   }
