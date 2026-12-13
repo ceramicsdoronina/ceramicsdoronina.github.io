@@ -138,7 +138,7 @@
       e.preventDefault();
       if (!current) return;
       const email = val("email");
-      if (!val("recipient") || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) { modal.querySelector("[data-gc-error]").hidden = false; return; }
+      if (!val("recipient") || (email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email))) { modal.querySelector("[data-gc-error]").hidden = false; return; }
       modal.querySelector("[data-gc-error]").hidden = true;
       const opts = { format: form.elements.gcformat.value, recipient: val("recipient"), from: val("from"), wishes: val("wishes").slice(0, WISH_MAX), email };
       try {
