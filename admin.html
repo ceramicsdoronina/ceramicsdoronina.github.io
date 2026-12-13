@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="it">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://accounts.google.com/gsi/client; frame-src https://accounts.google.com/; connect-src 'self' https://ceramicsdoronina.netlify.app https://accounts.google.com; img-src 'self' data: https:; style-src 'self' https://accounts.google.com/gsi/style 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+  <meta name="referrer" content="no-referrer">
+  <title>Admin · Ceramics Doronina</title>
+  <link rel="stylesheet" href="css/admin.css">
+</head>
+<body>
+  <header class="adm-bar">
+    <strong id="adm-title">Admin</strong>
+    <span class="adm-spacer"></span>
+    <span id="adm-user" class="adm-user" hidden></span>
+    <span class="adm-lang" role="group" aria-label="Language">
+      <button type="button" data-lang="it">IT</button><button type="button" data-lang="en">EN</button><button type="button" data-lang="ru">RU</button>
+    </span>
+    <button type="button" id="adm-logout" hidden></button>
+  </header>
+
+  <main>
+    <section id="adm-login" class="adm-card">
+      <h1 id="adm-login-title"></h1>
+      <p id="adm-login-text"></p>
+      <div id="adm-google"></div>
+      <p id="adm-msg" class="adm-error" role="alert" hidden></p>
+    </section>
+
+    <section id="adm-dash" hidden>
+      <nav class="adm-tabs" id="adm-tabs"></nav>
+      <div id="adm-panel" class="adm-card"></div>
+    </section>
+  </main>
+
+  <script src="admin-config.js"></script>
+  <script src="admin.js"></script>
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+const test = require("node:test");
+const assert = require("node:assert");
+const fs = require("node:fs");
+const path = require("node:path");
+const read = (f) => fs.readFileSync(path.join(__dirname, "..", f), "utf8");
+
+test("admin page: not indexed, strict CSP, no innerHTML anywhere (sheet data is shown as text only)", () => {
+  const html = read("admin.html");
+  assert.match(html, /name="robots" content="noindex, nofollow"/);
+  assert.match(html, /Content-Security-Policy/);
+  assert.match(html, /script-src 'self' https:\/\/accounts\.google\.com\/gsi\/client/);
+  const js = read("admin.js");
+  assert.ok(!/innerHTML|insertAdjacentHTML|document\.write|eval\(/.test(js));
+});
+
+test("admin page: the three languages have the same keys", () => {
+  const js = read("admin.js");
+  const block = js.slice(js.indexOf("const T = {"), js.indexOf("const HANDS"));
+  const parts = block.split(/\n\s+(?:it|en|ru): \{/).slice(1);
+  assert.equal(parts.length, 3);
+  const keys = (txt) => [...txt.matchAll(/(?:^|[{,])\s*(\w+):/g)].map((x) => x[1]).sort().join(",");
+  assert.equal(keys(parts[0]), keys(parts[1]));
+  assert.equal(keys(parts[1]), keys(parts[2]));
+});
