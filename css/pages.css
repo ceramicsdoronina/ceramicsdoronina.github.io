@@ -575,3 +575,13 @@
 
 /* distanza tra le schede dei workshop = distanza tra le carte regalo */
 #standard-grid{ gap:24px !important; }
+
+/* carte regalo: finestra Dettagli (scorrimento verticale, senza foto, X sempre visibile in alto a destra) */
+.gc-dialog .modal-header{ position:sticky; top:0; z-index:2; background:#fdfaf4; align-items:flex-start; gap:12px; }
+.gc-dialog .modal-x{ flex:none; width:38px; height:38px; border-radius:50%; border:1px solid #e8dfd2 !important; background:#fff !important; font-size:24px; line-height:1; cursor:pointer; }
+.gc-dialog .modal-body{ overflow-y:auto; }
+.gc-rich section{ padding:16px 0; border-top:1px solid #e8dfd2; }
+.gc-rich p{ margin:6px 0; }
+.gc-cost-title{ color:var(--muted); }
+.gc-cost{ font-size:28px !important; font-weight:700; color:var(--btn-primary); margin:2px 0 12px !important; }
+.gc-cost span{ font-size:15px; font-weight:400; color:var(--muted); }

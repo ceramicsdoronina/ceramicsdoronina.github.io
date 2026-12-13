@@ -50,6 +50,40 @@
 
   const pickLangField = (obj, base, lang, fallback) => CD.util.pickLangField(obj, base, lang, fallback);
 
+  // Tipo di carta (testi della finestra Dettagli) per id; gli altri id usano il testo lungo del foglio.
+  const KIND_BY_ID = { "gc-50": "Group", "gc-150": "Single", "gc-200": "Pair" };
+
+  function richBody(kind, lang, amount, pidAttr, canBuy) {
+    const esc = CD.util.escapeHtml;
+    const g = (k) => esc((window.CD?.i18n?.t?.("giftcards.gc_" + k, lang)) || "");
+    const w = (k) => esc((window.CD?.i18n?.t?.("workshops." + k, lang)) || "");
+    const paras = (txt) => String(txt).split(/\n\n/).map((x) => `<p>${x}</p>`).join("");
+    const inc = [kind === "Group" ? ["incGroup1"] : kind === "Single" ? ["incSingle1", "incSingle2"] : ["incPair1", "incPair2"]][0]
+      .concat(["incCommon1", "incCommon2", "incCommon3", "incCommon4", "incCommon5"]);
+    const addr = esc((window.CD?.i18n?.t?.("contact.addressValue", lang)) || "");
+    return `<div class="gc-rich">
+      ${paras(g("intro" + kind))}
+      <section><h4>${w("typesTitle").replace(/:$/, "")}</h4><p>${g("typesLead" + kind)}</p>
+        <ul class="info-bullets"><li>${w("type1")}</li><li>${w("type2")}</li></ul></section>
+      <div class="info-tiles">
+        <div><span><small>${w("infoDuration")}</small><strong>${w("infoDurationVal")}</strong></span></div>
+        <div><span><small>${w("infoLevel")}</small><strong>${w("infoLevelVal")}</strong></span></div>
+      </div>
+      <section><h4>${(window.CD?.i18n?.t?.("workshops.infoIncTitle", lang)) || ""}</h4>
+        <ul class="info-checks">${inc.map((k) => `<li>${g(k)}</li>`).join("")}</ul></section>
+      <section><h4>${g("fmtTitle")}</h4>
+        <p><strong>${g("fmtEmail")}</strong><br>${g("fmtEmailText")}</p>
+        <p><strong>${g("fmtPrint")}</strong><br>${g("fmtPrintText")}</p>
+        <p class="info-note">${g("fmtNote")}</p></section>
+      <section><h4>${g("howTitle")}</h4><p>${g("howText")}</p>
+        <p class="info-addr"><span><small>${w("infoAddressLabel")}</small>${addr}</span></p></section>
+      <section><small class="gc-cost-title">${g("costTitle")}</small>
+        <p class="gc-cost">${esc(amount)} <span>${g("unit" + kind)}</span></p>
+        ${canBuy ? `<button type="button" class="info-book" data-add-to-cart="${pidAttr}">${g("buyCert")}</button>` : ""}
+        <p class="std-tagline">${g("tag")}</p></section>
+    </div>`;
+  }
+
   // Ritorna il numero di carte registrate, o false se non si puo' rendere.
   function render(items, lang) {
     const grid = document.getElementById("certificati-grid");
@@ -133,7 +167,15 @@
       const modal = document.createElement("div");
       modal.className = "modal";
       modal.id = `gc-modal-${productId}`;
-      modal.innerHTML = `
+      const kind = KIND_BY_ID[productId];
+      modal.innerHTML = kind ? `
+        <div class="modal-dialog std-dialog info-dialog gc-dialog">
+          <div class="modal-header">
+            <h2 class="vase-title">${esc(name)}</h2>
+            <button type="button" class="modal-x" data-modal-close data-i18n-aria-label="modal.close" aria-label="${esc(tr("modal.close", "Close"))}">×</button>
+          </div>
+          <div class="modal-body"><div class="std-modal-inner">${richBody(kind, lang, amount, pidAttr, canBuy)}</div></div>
+        </div>` : `
         <div class="modal-dialog">
           <div class="modal-header">
             <h2 class="vase-title">${esc(name)}</h2>
