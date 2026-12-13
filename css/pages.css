@@ -602,3 +602,5 @@
 .gc-error{ color:#b42318; margin:10px 0 0; }
 .gc-total{ display:flex; justify-content:space-between; align-items:baseline; margin:16px 0 10px; font-size:17px; }
 .gc-total strong{ font-size:26px; color:var(--btn-primary); }
+
+.gc-field[hidden]{ display:none; }
