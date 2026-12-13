@@ -347,6 +347,13 @@
     if (!pollTimer) pollTimer = setInterval(pollTick, POLL_INTERVAL_MS);
   }
 
+  // Dati delle carte regalo personalizzate (scelti nella finestra di acquisto, salvati da certificati.js)
+  function certificatesFor(items) {
+    let all = {};
+    try { all = JSON.parse(localStorage.getItem("cd_gc_options") || "{}") || {}; } catch (_) { all = {}; }
+    return (items || []).filter((it) => all[it.id]).map((it) => Object.assign({ id: it.id }, all[it.id]));
+  }
+
   async function createCheckoutSession(items, consents, signal) {
     const endpoint = window.CD?.config?.checkoutEndpoint;
     if (!endpoint) throw new Error("CD.config.checkoutEndpoint mancante");
@@ -354,7 +361,7 @@
     const res = await fetch(endpoint, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ items, locale: getLang(), consents }),
+      body: JSON.stringify({ items, locale: getLang(), consents, certificates: certificatesFor(items) }),
       signal
     });
 

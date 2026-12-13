@@ -585,3 +585,20 @@
 .gc-cost-title{ color:var(--muted); }
 .gc-cost{ font-size:28px !important; font-weight:700; color:var(--btn-primary); margin:2px 0 12px !important; }
 .gc-cost span{ font-size:15px; font-weight:400; color:var(--muted); }
+
+/* carte regalo: finestra di acquisto */
+.gc-form h4{ margin:16px 0 8px; font-size:17px; color:#6b2a24; }
+.gc-form-sub{ margin:0 0 4px; color:var(--muted); }
+.gc-opt{ display:flex; gap:10px; align-items:flex-start; padding:12px; margin-bottom:8px; border:1px solid #e8dfd2; border-radius:12px; background:#fff; cursor:pointer; }
+.gc-opt small{ display:block; color:var(--muted); }
+.gc-opt:has(input:checked){ border-color:#8a3a34; background:#f8efed; }
+.gc-field{ display:block; margin-top:12px; font-weight:600; }
+.gc-field input, .gc-field textarea, .gc-field select{ display:block; width:100%; box-sizing:border-box; margin-top:6px; padding:12px; border:1px solid #d9cfc0; border-radius:10px; font:inherit; font-weight:400; background:#fff; }
+.gc-field small{ display:block; margin-top:4px; font-weight:400; color:var(--muted); }
+.gc-preview{ border:1px solid #e8dfd2; border-radius:12px; overflow:hidden; background:#fff; }
+.gc-preview img{ display:block; width:100%; aspect-ratio:4/3; object-fit:cover; object-position:top; }
+.gc-preview-text{ padding:12px 14px; text-align:center; font-style:italic; min-height:60px; }
+.gc-preview-text p{ margin:4px 0; }
+.gc-error{ color:#b42318; margin:10px 0 0; }
+.gc-total{ display:flex; justify-content:space-between; align-items:baseline; margin:16px 0 10px; font-size:17px; }
+.gc-total strong{ font-size:26px; color:var(--btn-primary); }
