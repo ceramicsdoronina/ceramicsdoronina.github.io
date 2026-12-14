@@ -15,7 +15,7 @@ test("admin page: not indexed, strict CSP, no innerHTML anywhere (sheet data is 
 
 test("admin page: the three languages have the same keys", () => {
   const js = read("admin.js");
-  const block = js.slice(js.indexOf("const T = {"), js.indexOf("const HANDS"));
+  const block = js.slice(js.indexOf("const T = {"), js.indexOf("// ---------- nomi delle colonne"));
   const parts = block.split(/\n\s+(?:it|en|ru): \{/).slice(1);
   assert.equal(parts.length, 3);
   const keys = (txt) => [...txt.matchAll(/(?:^|[{,])\s*(\w+):/g)].map((x) => x[1]).sort().join(",");

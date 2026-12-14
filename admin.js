@@ -1,61 +1,252 @@
-// Area amministrativa, tappa 1: accesso con Google e dashboard in sola lettura (offerte, workshop prenotabili, ordini, certificati).
+// Area amministrativa: accesso con Google, incassi e statistiche, modifica delle offerte, ordini e certificati.
 // Tutto il testo dei dati e' inserito con textContent (mai come HTML): niente iniezioni dai dati del foglio.
 (function () {
   "use strict";
   const CFG = window.CD_ADMIN || {};
   const TOKEN_KEY = "cd_admin_token";
   const LANG_KEY = "cd_admin_lang";
+  const LANGS = ["it", "en", "ru"];
 
+  // ---------- testi dell'interfaccia ----------
   const T = {
     it: { title: "Amministrazione", loginTitle: "Accesso riservato", loginText: "Accedi con l'account Google autorizzato.", logout: "Esci", loading: "Caricamento…",
       notConfigured: "Accesso Google non ancora configurato (manca l'ID client).", denied: "Questo account Google non e' autorizzato.", failed: "Accesso non riuscito. Riprova.", sessionEnd: "Sessione scaduta: accedi di nuovo.",
-      tabOffers: "Offerte", tabStd: "Workshop prenotabili", tabOrders: "Ordini", tabCerts: "Certificati",
-      vasi: "Vasi", masterclass: "Workshop (righe del foglio)", certificati: "Carte regalo", readOnly: "Sola lettura: le modifiche si fanno ancora nel foglio Google.",
-      none: "Nessun dato.", noOrders: "Ordini non disponibili (controlla lo Script Apps).", role: { admin: "amministratore", viewer: "sola lettura" },
-      date: "Data", time: "Orario", kind: "Tipo", seats: "Posti liberi", price: "Prezzo", id: "ID" },
+      tabRevenue: "Incassi", tabOffers: "Offerte", tabStd: "Workshop prenotabili", tabOrders: "Ordini", tabCerts: "Certificati",
+      readOnly: "Sola lettura: il tuo accesso non permette modifiche.", none: "Nessun dato.", noOrders: "Dati non disponibili (aggiorna lo Script Apps alla versione 16).",
+      role: { admin: "amministratore", viewer: "sola lettura" },
+      date: "Data", time: "Orario", kind: "Tipo", seats: "Posti liberi", price: "Prezzo", id: "ID",
+      revTotal: "Incassato in totale", revWeek: "Questa settimana", revMonth: "Questo mese", revYear: "Quest'anno", orders: "ordini",
+      revNote: "Incassi = totale pagato dai clienti (sconti detratti, spedizione inclusa), prima delle commissioni di Stripe e dei costi. Una riga per ordine.",
+      by: "Periodo", week: "Settimana", month: "Mese", year: "Anno", byType: "Per tipo di acquisto", byCountry: "Per provenienza (paese)", trend: "Andamento",
+      type: "Tipo", amount: "Importo", ordersCol: "Ordini", unknown: "Non indicato",
+      types: { vasi: "Vasi", masterclass: "Workshop", certificati: "Carte regalo" },
+      newItem: "+ Nuova", edit: "Modifica", hide: "Nascondi", show: "Mostra", hidden: "nascosta", save: "Salva", cancel: "Annulla", saved: "Salvato.", saving: "Salvataggio…",
+      newTitle: "Nuova offerta", editTitle: "Modifica offerta", idLabel: "Codice (ID)", idHelp: "Non modificabile dopo la creazione.",
+      confirmHide: "Nascondere questa offerta dal sito? Si puo' rimostrare in qualsiasi momento.",
+      errValue: "Valore non valido", errExists: "Esiste gia' un'offerta con questo codice.", errId: "Codice non valido (es. v12, mc5, gc-10).", errGeneric: "Salvataggio non riuscito. Riprova.", errReadOnly: "Il tuo accesso e' in sola lettura.",
+      sitePropagation: "Le modifiche compaiono sul sito entro pochi minuti.", photoNote: "Le foto vanno caricate a parte nella cartella del sito; qui si scrive solo il nome del file." },
     en: { title: "Administration", loginTitle: "Restricted access", loginText: "Sign in with your authorised Google account.", logout: "Sign out", loading: "Loading…",
       notConfigured: "Google sign-in is not configured yet (client ID missing).", denied: "This Google account is not authorised.", failed: "Sign-in failed. Please retry.", sessionEnd: "Session expired: please sign in again.",
-      tabOffers: "Offers", tabStd: "Bookable workshops", tabOrders: "Orders", tabCerts: "Gift certificates",
-      vasi: "Vases", masterclass: "Workshops (sheet rows)", certificati: "Gift cards", readOnly: "Read-only: changes are still made in the Google sheet.",
-      none: "No data.", noOrders: "Orders not available (check the Apps Script).", role: { admin: "administrator", viewer: "read-only" },
-      date: "Date", time: "Time", kind: "Type", seats: "Free seats", price: "Price", id: "ID" },
+      tabRevenue: "Revenue", tabOffers: "Offers", tabStd: "Bookable workshops", tabOrders: "Orders", tabCerts: "Gift certificates",
+      readOnly: "Read-only: your access does not allow changes.", none: "No data.", noOrders: "Data not available (update the Apps Script to version 16).",
+      role: { admin: "administrator", viewer: "read-only" },
+      date: "Date", time: "Time", kind: "Type", seats: "Free seats", price: "Price", id: "ID",
+      revTotal: "Total revenue", revWeek: "This week", revMonth: "This month", revYear: "This year", orders: "orders",
+      revNote: "Revenue = total paid by customers (discounts deducted, shipping included), before Stripe fees and costs. One entry per order.",
+      by: "Period", week: "Week", month: "Month", year: "Year", byType: "By type of purchase", byCountry: "By origin (country)", trend: "Trend",
+      type: "Type", amount: "Amount", ordersCol: "Orders", unknown: "Not given",
+      types: { vasi: "Vases", masterclass: "Workshops", certificati: "Gift cards" },
+      newItem: "+ New", edit: "Edit", hide: "Hide", show: "Show", hidden: "hidden", save: "Save", cancel: "Cancel", saved: "Saved.", saving: "Saving…",
+      newTitle: "New offer", editTitle: "Edit offer", idLabel: "Code (ID)", idHelp: "Cannot be changed after creation.",
+      confirmHide: "Hide this offer from the site? You can show it again at any time.",
+      errValue: "Invalid value", errExists: "An offer with this code already exists.", errId: "Invalid code (e.g. v12, mc5, gc-10).", errGeneric: "Could not save. Please retry.", errReadOnly: "Your access is read-only.",
+      sitePropagation: "Changes appear on the site within a few minutes.", photoNote: "Photos are uploaded separately to the site folder; here you only write the file name." },
     ru: { title: "Администрирование", loginTitle: "Закрытый доступ", loginText: "Войдите через авторизованный аккаунт Google.", logout: "Выйти", loading: "Загрузка…",
       notConfigured: "Вход через Google ещё не настроен (нет ID клиента).", denied: "Этот аккаунт Google не авторизован.", failed: "Не удалось войти. Повторите попытку.", sessionEnd: "Сессия истекла: войдите снова.",
-      tabOffers: "Предложения", tabStd: "Доступные мастер-классы", tabOrders: "Заказы", tabCerts: "Сертификаты",
-      vasi: "Вазы", masterclass: "Мастер-классы (строки таблицы)", certificati: "Подарочные сертификаты", readOnly: "Только просмотр: изменения пока вносятся в таблице Google.",
-      none: "Нет данных.", noOrders: "Заказы недоступны (проверьте Apps Script).", role: { admin: "администратор", viewer: "только просмотр" },
-      date: "Дата", time: "Время", kind: "Тип", seats: "Свободных мест", price: "Цена", id: "ID" },
+      tabRevenue: "Доходы", tabOffers: "Предложения", tabStd: "Доступные мастер-классы", tabOrders: "Заказы", tabCerts: "Сертификаты",
+      readOnly: "Только просмотр: ваш доступ не позволяет вносить изменения.", none: "Нет данных.", noOrders: "Данные недоступны (обновите Apps Script до версии 16).",
+      role: { admin: "администратор", viewer: "только просмотр" },
+      date: "Дата", time: "Время", kind: "Тип", seats: "Свободных мест", price: "Цена", id: "ID",
+      revTotal: "Всего получено", revWeek: "Эта неделя", revMonth: "Этот месяц", revYear: "Этот год", orders: "заказов",
+      revNote: "Доходы = сумма, оплаченная клиентами (за вычетом скидок, с доставкой), до комиссий Stripe и расходов. Одна запись на заказ.",
+      by: "Период", week: "Неделя", month: "Месяц", year: "Год", byType: "По типу покупки", byCountry: "По происхождению (страна)", trend: "Динамика",
+      type: "Тип", amount: "Сумма", ordersCol: "Заказы", unknown: "Не указано",
+      types: { vasi: "Вазы", masterclass: "Мастер-классы", certificati: "Подарочные сертификаты" },
+      newItem: "+ Новое", edit: "Изменить", hide: "Скрыть", show: "Показать", hidden: "скрыто", save: "Сохранить", cancel: "Отмена", saved: "Сохранено.", saving: "Сохранение…",
+      newTitle: "Новое предложение", editTitle: "Изменить предложение", idLabel: "Код (ID)", idHelp: "Нельзя изменить после создания.",
+      confirmHide: "Скрыть это предложение с сайта? Его можно снова показать в любой момент.",
+      errValue: "Недопустимое значение", errExists: "Предложение с таким кодом уже существует.", errId: "Недопустимый код (например v12, mc5, gc-10).", errGeneric: "Не удалось сохранить. Повторите попытку.", errReadOnly: "У вас доступ только для просмотра.",
+      sitePropagation: "Изменения появятся на сайте через несколько минут.", photoNote: "Фото загружаются отдельно в папку сайта; здесь указывается только имя файла." },
   };
+
+  // ---------- nomi delle colonne (comprensibili in ogni lingua) ----------
+  const BASE = {
+    name: { it: "Nome", en: "Name", ru: "Название" }, short: { it: "Descrizione breve", en: "Short description", ru: "Краткое описание" }, long: { it: "Descrizione completa", en: "Full description", ru: "Полное описание" },
+    material: { it: "Materiale", en: "Material", ru: "Материал" }, technique: { it: "Tecnica", en: "Technique", ru: "Техника" }, finish: { it: "Finitura", en: "Finish", ru: "Покрытие" },
+  };
+  const LNAME = { it: { it: "italiano", en: "inglese", ru: "russo" }, en: { it: "Italian", en: "English", ru: "Russian" }, ru: { it: "итальянский", en: "английский", ru: "русский" } };
+  const FIXED = {
+    id: { it: "Codice (ID)", en: "Code (ID)", ru: "Код (ID)" }, height: { it: "Altezza (cm)", en: "Height (cm)", ru: "Высота (см)" }, diameter: { it: "Diametro (cm)", en: "Diameter (cm)", ru: "Диаметр (см)" },
+    venduto: { it: "Venduto", en: "Sold", ru: "Продано" }, price_old: { it: "Prezzo precedente (€)", en: "Previous price (€)", ru: "Прежняя цена (€)" }, price_new: { it: "Prezzo (€)", en: "Price (€)", ru: "Цена (€)" },
+    visibile: { it: "Visibile sul sito", en: "Visible on the site", ru: "Видно на сайте" }, date: { it: "Data", en: "Date", ru: "Дата" }, time: { it: "Orario", en: "Time", ru: "Время" },
+    level: { it: "Livello", en: "Level", ru: "Уровень" }, seats_total: { it: "Posti totali", en: "Total seats", ru: "Всего мест" }, seats_booked: { it: "Posti prenotati", en: "Seats booked", ru: "Занято мест" },
+    amount_eur: { it: "Importo (€)", en: "Amount (€)", ru: "Сумма (€)" },
+    data_ora: { it: "Data e ora", en: "Date and time", ru: "Дата и время" }, session_id: { it: "ID pagamento", en: "Payment ID", ru: "ID платежа" }, tipo: { it: "Tipo", en: "Type", ru: "Тип" },
+    nome: { it: "Cliente", en: "Customer", ru: "Клиент" }, email: { it: "E-mail", en: "E-mail", ru: "Эл. почта" }, item_id: { it: "Articolo (ID)", en: "Item (ID)", ru: "Товар (ID)" },
+    prodotto: { it: "Prodotto", en: "Product", ru: "Товар" }, quantita: { it: "Quantità", en: "Quantity", ru: "Количество" }, persone: { it: "Persone", en: "People", ru: "Человек" },
+    importo_riga: { it: "Importo riga (€)", en: "Line amount (€)", ru: "Сумма строки (€)" }, totale_ordine: { it: "Totale ordine (€)", en: "Order total (€)", ru: "Итого по заказу (€)" },
+    fatt_paese: { it: "Paese", en: "Country", ru: "Страна" }, lingua: { it: "Lingua", en: "Language", ru: "Язык" },
+    numero: { it: "Numero", en: "Number", ru: "Номер" }, stato: { it: "Stato", en: "Status", ru: "Статус" }, formato: { it: "Formato", en: "Format", ru: "Формат" },
+    destinatario: { it: "Destinatario", en: "Recipient", ru: "Получатель" }, mittente: { it: "Da parte di", en: "From", ru: "От кого" },
+    email_acquirente: { it: "E-mail di chi ha pagato", en: "Buyer's e-mail", ru: "Почта плательщика" }, email_destinatario: { it: "E-mail del destinatario", en: "Recipient's e-mail", ru: "Почта получателя" },
+    valido_fino: { it: "Valido fino al", en: "Valid until", ru: "Действителен до" }, email_inviata: { it: "E-mail inviata", en: "E-mail sent", ru: "Письмо отправлено" }, link_pdf: { it: "PDF", en: "PDF", ru: "PDF" },
+  };
+  function label(col, lang) {
+    if (FIXED[col]) return FIXED[col][lang];
+    let m = /^(name|short|long)_(it|en|ru)$/.exec(col);
+    if (m) return `${BASE[m[1]][lang]} (${LNAME[lang][m[2]]})`;
+    m = /^(material|technique|finish)(?:-(en|ru))?$/.exec(col);
+    if (m) return `${BASE[m[1]][lang]} (${LNAME[lang][m[2] || "it"]})`;
+    m = /^img(\d)$/.exec(col);
+    if (m) return ({ it: "Foto ", en: "Photo ", ru: "Фото " })[lang] + m[1];
+    m = /^price_(\d)$/.exec(col);
+    if (m) return ({ it: `Totale per ${m[1]} pers. (€)`, en: `Total for ${m[1]} people (€)`, ru: `Итого за ${m[1]} чел. (€)` })[lang];
+    return col;
+  }
+  const STATES = { pagato: { it: "Pagato", en: "Paid", ru: "Оплачен" }, "pronto per il ritiro": { it: "Pronto per il ritiro", en: "Ready for pickup", ru: "Готов к выдаче" }, consegnato: { it: "Consegnato", en: "Handed over", ru: "Выдан" }, usato: { it: "Usato", en: "Used", ru: "Использован" },
+    elettronica: { it: "Elettronica", en: "Electronic", ru: "Электронный" }, stampata: { it: "Stampata", en: "Printed", ru: "Печатный" }, si: { it: "Sì", en: "Yes", ru: "Да" }, no: { it: "No", en: "No", ru: "Нет" },
+    vasi: { it: "Vasi", en: "Vases", ru: "Вазы" }, masterclass: { it: "Workshop", en: "Workshops", ru: "Мастер-классы" }, certificati: { it: "Carte regalo", en: "Gift cards", ru: "Сертификаты" } };
+  const value = (col, v, lang) => (["stato", "formato", "email_inviata", "tipo", "venduto", "visibile"].includes(col) && STATES[String(v).toLowerCase()] ? STATES[String(v).toLowerCase()][lang] : v);
+
+  // campi modificabili (specchio dello Script Apps, che li ricontrolla): tipo di campo
+  const FIELDS = {
+    vasi: { name_it: "text", name_en: "text", name_ru: "text", price_new: "money", price_old: "money", venduto: "sold", short_it: "long", short_en: "long", short_ru: "long", long_it: "long", long_en: "long", long_ru: "long",
+      height: "text", diameter: "text", material: "text", "material-en": "text", "material-ru": "text", technique: "text", "technique-en": "text", "technique-ru": "text", finish: "text", "finish-en": "text", "finish-ru": "text",
+      img1: "text", img2: "text", img3: "text", img4: "text", img5: "text", img6: "text" },
+    masterclass: { name_it: "text", name_en: "text", name_ru: "text", date: "text", time: "text", level: "text", seats_total: "int", price_1: "money", price_2: "money", price_3: "money", price_4: "money", price_5: "money", price_6: "money", price_7: "money", price_8: "money",
+      short_it: "long", short_en: "long", short_ru: "long", long_it: "long", long_en: "long", long_ru: "long", img1: "text" },
+    certificati: { name_it: "text", name_en: "text", name_ru: "text", amount_eur: "money", short_it: "long", short_en: "long", short_ru: "long", long_it: "long", long_en: "long", long_ru: "long", img1: "text" },
+  };
+  const ID_PREFIX = { vasi: "v", masterclass: "mc", certificati: "gc-" };
+  const LISTCOLS = { vasi: ["id", "name", "price_new", "venduto", "visibile"], masterclass: ["id", "name", "date", "time", "seats_total", "seats_booked", "price_1", "visibile"], certificati: ["id", "name", "amount_eur", "visibile"] };
   const HANDS = { sh: { it: "Modellazione a mano", en: "Hand-building", ru: "Ручная лепка" }, sw: { it: "Tornio", en: "Pottery wheel", ru: "Гончарный круг" } };
 
-  let lang = ["it", "en", "ru"].includes(localStorage.getItem(LANG_KEY)) ? localStorage.getItem(LANG_KEY) : (["it", "en", "ru"].includes((navigator.language || "").slice(0, 2)) ? navigator.language.slice(0, 2) : "it");
+  let lang = LANGS.includes(localStorage.getItem(LANG_KEY)) ? localStorage.getItem(LANG_KEY) : (LANGS.includes((navigator.language || "").slice(0, 2)) ? navigator.language.slice(0, 2) : "it");
   let data = null;
-  let tab = "offers";
+  let tab = "revenue";
+  let period = { kind: "month", key: "" };
   const $ = (id) => document.getElementById(id);
   const t = (k) => T[lang][k];
 
   function el(tag, props, children) {
     const n = document.createElement(tag);
-    Object.entries(props || {}).forEach(([k, v]) => { if (k === "text") n.textContent = v; else if (k === "class") n.className = v; else n.setAttribute(k, v); });
-    (children || []).forEach((c) => n.appendChild(c));
+    Object.entries(props || {}).forEach(([k, v]) => { if (v === undefined || v === null) return; if (k === "text") n.textContent = v; else if (k === "class") n.className = v; else n.setAttribute(k, v); });
+    (children || []).forEach((c) => c && n.appendChild(c));
     return n;
   }
-
   function table(columns, rows) {
     if (!rows || !rows.length) return el("p", { class: "adm-empty", text: t("none") });
     const head = el("tr", {}, columns.map((c) => el("th", { text: c.label })));
-    const body = rows.map((r) => el("tr", {}, columns.map((c) => el("td", { class: c.wrap ? "wrap" : "", text: String(c.get(r) == null ? "" : c.get(r)) }))));
+    const body = rows.map((r) => el("tr", {}, columns.map((c) => { const cell = c.node ? c.node(r) : null; return cell ? el("td", {}, [cell]) : el("td", { class: c.wrap ? "wrap" : "", text: String(c.get(r) == null ? "" : c.get(r)) }); })));
     return el("div", { class: "adm-scroll" }, [el("table", {}, [el("thead", {}, [head]), el("tbody", {}, body)])]);
   }
-  const col = (label, key, wrap) => ({ label, get: (r) => r[key], wrap });
+  const col = (c, wrap) => ({ label: label(c, lang), get: (r) => value(c, r[c], lang), wrap });
+  const eur = (n) => new Intl.NumberFormat(lang === "ru" ? "ru-RU" : lang === "en" ? "en-GB" : "it-IT", { style: "currency", currency: "EUR" }).format(n || 0);
+  const country = (code) => { if (!code || code === "?") return t("unknown"); try { return new Intl.DisplayNames([lang], { type: "region" }).of(code) || code; } catch (_) { return code; } };
+  const nameOf = (r) => r["name_" + lang] || r.name_it || r.name_en || r.name_ru || "";
 
-  function offerCols(rows) {
-    // mostra le colonne piu' utili che esistono nelle righe del foglio
-    const want = ["id", "name_it", "name_ru", "name_en", "price", "price_1", "amount_eur", "venduto", "seats_total", "seats_booked", "date", "img1"];
-    const has = new Set(); (rows || []).forEach((r) => Object.keys(r).forEach((k) => has.add(k)));
-    return want.filter((k) => has.has(k)).map((k) => col(k, k, k.startsWith("name_")));
+  // ---------- scheda Incassi ----------
+  function renderRevenue(p) {
+    const s = data.stats;
+    if (!s) { p.appendChild(el("p", { class: "adm-empty", text: t("noOrders") })); return; }
+    const card = (k, v) => el("div", { class: "adm-stat" }, [el("small", { text: t(k) }), el("strong", { text: eur(v.revenue ?? v) }), v.orders !== undefined ? el("span", { text: `${v.orders} ${t("orders")}` }) : null]);
+    p.appendChild(el("div", { class: "adm-stats" }, [card("revTotal", s.total), card("revWeek", s.thisWeek), card("revMonth", s.thisMonth), card("revYear", s.thisYear)]));
+    p.appendChild(el("p", { class: "adm-note", text: t("revNote") }));
+    const list = s.periods[period.kind] || [];
+    const bar = el("div", { class: "adm-filters" });
+    const kindSel = el("select", {}, ["week", "month", "year"].map((k) => el("option", { value: k, text: t(k), ...(k === period.kind ? { selected: "selected" } : {}) })));
+    kindSel.addEventListener("change", () => { period = { kind: kindSel.value, key: "" }; render(); });
+    const cur = list.find((x) => x.key === period.key) || list[0];
+    const keySel = el("select", {}, list.map((x) => el("option", { value: x.key, text: x.key, ...(cur && x.key === cur.key ? { selected: "selected" } : {}) })));
+    keySel.addEventListener("change", () => { period.key = keySel.value; render(); });
+    bar.appendChild(el("label", {}, [el("span", { text: t("by") + " " }), kindSel])); bar.appendChild(keySel);
+    p.appendChild(bar);
+    if (!cur) { p.appendChild(el("p", { class: "adm-empty", text: t("none") })); return; }
+    p.appendChild(el("h3", { text: `${cur.key} · ${eur(cur.revenue)} · ${cur.orders} ${t("orders")}` }));
+    p.appendChild(el("h4", { text: t("byType") }));
+    p.appendChild(table([{ label: t("type"), get: (r) => t("types")[r[0]] || r[0] }, { label: t("amount"), get: (r) => eur(r[1]) }],
+      Object.entries(cur.byType).sort((a, b) => b[1] - a[1])));
+    p.appendChild(el("h4", { text: t("byCountry") }));
+    p.appendChild(table([{ label: label("fatt_paese", lang), get: (r) => country(r[0]) }, { label: t("amount"), get: (r) => eur(r[1].amount) }, { label: t("ordersCol"), get: (r) => r[1].orders }],
+      Object.entries(cur.byCountry).sort((a, b) => b[1].amount - a[1].amount)));
+    p.appendChild(el("h4", { text: t("trend") }));
+    p.appendChild(table([{ label: t("by"), get: (r) => r.key }, { label: t("amount"), get: (r) => eur(r.revenue) }, { label: t("ordersCol"), get: (r) => r.orders },
+      ...["vasi", "masterclass", "certificati"].map((k) => ({ label: t("types")[k], get: (r) => eur(r.byType[k] || 0) }))], list));
   }
 
+  // ---------- scheda Offerte (modificabili) ----------
+  function renderOffers(p) {
+    if (!data.catalogue) {
+      p.appendChild(el("p", { class: "adm-empty", text: t("noOrders") }));
+      return;
+    }
+    if (data.canEdit) p.appendChild(el("p", { class: "adm-note", text: `${t("sitePropagation")} ${t("photoNote")}` }));
+    else p.appendChild(el("p", { class: "adm-note", text: t("readOnly") }));
+    ["vasi", "masterclass", "certificati"].forEach((k) => {
+      const rows = (data.catalogue[k] || {}).rows || [];
+      const bar = el("div", { class: "adm-filters" }, [el("h3", { text: `${t("types")[k]} (${rows.length})` })]);
+      if (data.canEdit) { const b = el("button", { type: "button", class: "adm-btn", text: t("newItem") }); b.addEventListener("click", () => openForm(k, null)); bar.appendChild(b); }
+      p.appendChild(bar);
+      const cols = LISTCOLS[k].map((c) => (c === "name" ? { label: label("name_" + lang, lang), get: nameOf, wrap: true } : c === "visibile" ? { label: label("visibile", lang), get: (r) => (/^(no|0|false|nascosto|hidden)$/i.test(String(r.visibile || "").trim()) ? t("hidden") : "") } : col(c)));
+      if (data.canEdit) cols.push({ label: "", node: (r) => {
+        const box = el("span", { class: "adm-actions" });
+        const e = el("button", { type: "button", class: "adm-btn", text: t("edit") }); e.addEventListener("click", () => openForm(k, r));
+        const isHidden = /^(no|0|false|nascosto|hidden)$/i.test(String(r.visibile || "").trim());
+        const h = el("button", { type: "button", class: "adm-btn", text: isHidden ? t("show") : t("hide") });
+        h.addEventListener("click", async () => { if (!isHidden && !confirm(t("confirmHide"))) return; await post("visibility", { tab: k, id: r.id, hidden: !isHidden }); await load(); });
+        box.appendChild(e); box.appendChild(h); return box;
+      } });
+      p.appendChild(table(cols, rows));
+    });
+  }
+
+  function nextId(k) {
+    const rows = (data.catalogue[k] || {}).rows || [];
+    const pre = ID_PREFIX[k];
+    const nums = rows.map((r) => (r.id.startsWith(pre) ? parseInt(r.id.slice(pre.length), 10) : NaN)).filter(Number.isFinite);
+    return pre + (k === "certificati" ? "new" + (nums.length + 1) : (nums.length ? Math.max(...nums) : 0) + 1);
+  }
+
+  function openForm(k, row) {
+    const creating = !row;
+    const dlg = $("adm-dialog"); dlg.textContent = "";
+    const form = el("form", { class: "adm-form", novalidate: "novalidate" });
+    form.appendChild(el("h3", { text: creating ? t("newTitle") : t("editTitle") }));
+    const idIn = el("input", { type: "text", name: "id", maxlength: "32", ...(creating ? {} : { readonly: "readonly" }) }); idIn.value = creating ? nextId(k) : row.id;
+    form.appendChild(el("label", { class: "adm-field" }, [el("span", { text: t("idLabel") }), idIn, el("small", { text: t("idHelp") })]));
+    const inputs = {};
+    Object.entries(FIELDS[k]).forEach(([f, type]) => {
+      let inp;
+      if (type === "long") { inp = el("textarea", { name: f, rows: "3", maxlength: "3000" }); }
+      else if (type === "sold") { inp = el("select", { name: f }, ["", "no", "si"].map((v) => el("option", { value: v, text: v ? STATES[v][lang] : "—" }))); }
+      else inp = el("input", { type: "text", name: f, maxlength: "300", ...(type === "money" || type === "int" ? { inputmode: "decimal" } : {}) });
+      inp.value = creating ? "" : (row[f] || "");
+      inputs[f] = inp;
+      form.appendChild(el("label", { class: "adm-field" }, [el("span", { text: label(f, lang) }), inp]));
+    });
+    const msg = el("p", { class: "adm-error", role: "alert", hidden: "hidden" });
+    const actions = el("div", { class: "adm-form-actions" });
+    const save = el("button", { type: "submit", class: "adm-btn primary", text: t("save") });
+    const cancel = el("button", { type: "button", class: "adm-btn", text: t("cancel") });
+    cancel.addEventListener("click", () => dlg.close());
+    actions.appendChild(save); actions.appendChild(cancel);
+    form.appendChild(msg); form.appendChild(actions);
+    form.addEventListener("submit", async (e) => {
+      e.preventDefault();
+      msg.hidden = true; save.disabled = true; save.textContent = t("saving");
+      const fields = {};
+      Object.entries(inputs).forEach(([f, inp]) => { const v = inp.value.trim(); if (creating ? v !== "" : v !== String(row[f] || "")) fields[f] = v; });
+      if (!Object.keys(fields).length) { dlg.close(); return; }
+      const res = await post("save", { tab: k, id: idIn.value.trim(), create: creating, fields });
+      save.disabled = false; save.textContent = t("save");
+      if (res.ok) { dlg.close(); await load(); return; }
+      msg.textContent = res.error === "bad_value" ? `${t("errValue")}: ${label(res.field, lang)}` : res.error === "id_exists" ? t("errExists") : (res.error === "bad_new_id" || res.error === "bad_id") ? t("errId") : res.error === "read_only" ? t("errReadOnly") : t("errGeneric");
+      msg.hidden = false;
+    });
+    dlg.appendChild(form);
+    dlg.showModal();
+  }
+
+  async function post(action, body) {
+    try {
+      const res = await fetch(`${CFG.api}?action=${action}`, { method: "POST", headers: { "Content-Type": "application/json", Authorization: `Bearer ${sessionStorage.getItem(TOKEN_KEY)}` }, body: JSON.stringify(body) });
+      let out = {}; try { out = await res.json(); } catch (_) { /* corpo non JSON */ }
+      if (res.status === 401) { logout("sessionEnd"); return { ok: false, error: "unauthorized" }; }
+      return res.ok ? { ok: true, ...out } : { ok: false, error: out.error || "failed", field: out.field };
+    } catch (_) { return { ok: false, error: "network" }; }
+  }
+
+  // ---------- render ----------
   function render() {
     document.documentElement.lang = lang;
     document.querySelectorAll(".adm-lang button").forEach((b) => b.classList.toggle("on", b.dataset.lang === lang));
@@ -64,37 +255,31 @@
     $("adm-login-text").textContent = t("loginText");
     $("adm-logout").textContent = t("logout");
     if (!data) return;
-    const tabs = [["offers", t("tabOffers")], ["std", t("tabStd")], ["orders", t("tabOrders")], ["certs", t("tabCerts")]];
+    $("adm-user").textContent = `${data.user.email} · ${t("role")[data.user.role] || data.user.role}`;
+    const tabs = [["revenue", t("tabRevenue")], ["offers", t("tabOffers")], ["std", t("tabStd")], ["orders", t("tabOrders")], ["certs", t("tabCerts")]];
     const nav = $("adm-tabs"); nav.textContent = "";
-    tabs.forEach(([k, label]) => { const b = el("button", { type: "button", class: k === tab ? "on" : "", text: label }); b.addEventListener("click", () => { tab = k; render(); }); nav.appendChild(b); });
+    tabs.forEach(([k, name]) => { const b = el("button", { type: "button", class: k === tab ? "on" : "", text: name }); b.addEventListener("click", () => { tab = k; render(); }); nav.appendChild(b); });
     const p = $("adm-panel"); p.textContent = "";
-    p.appendChild(el("p", { class: "adm-note", text: t("readOnly") }));
     const o = data.orders;
-    if (tab === "offers") {
-      [["vasi", "vasi"], ["masterclass", "masterclass"], ["certificati", "certificati"]].forEach(([k, l]) => {
-        p.appendChild(el("h3", { text: `${t(l)} (${(data.offers[k] || []).length})` }));
-        p.appendChild(table(offerCols(data.offers[k]), data.offers[k]));
-      });
-    } else if (tab === "std") {
+    if (tab === "revenue") renderRevenue(p);
+    else if (tab === "offers") renderOffers(p);
+    else if (tab === "std") {
       p.appendChild(table([
         { label: t("date"), get: (r) => r.date }, { label: t("time"), get: (r) => r.time },
         { label: t("kind"), get: (r) => (HANDS[r.kind] || {})[lang] || r.kind }, { label: t("seats"), get: (r) => `${r.seatsFree}/${r.seatsTotal}` },
-        { label: t("price"), get: (r) => (r.priceCents / 100).toFixed(2) + " €" }, { label: t("id"), get: (r) => r.id }], data.standard));
+        { label: t("price"), get: (r) => eur(r.priceCents / 100) }, { label: t("id"), get: (r) => r.id }], data.standard));
     } else if (tab === "orders") {
       if (!o) { p.appendChild(el("p", { class: "adm-empty", text: t("noOrders") })); return; }
-      const cols = ["data_ora", "tipo", "nome", "email", "item_id", "prodotto", "quantita", "persone", "importo_riga", "totale_ordine"].map((k) => col(k, k, k === "prodotto"));
-      [["vasi", "vasi"], ["masterclass", "masterclass"], ["certificati", "certificati"]].forEach(([k, l]) => { p.appendChild(el("h3", { text: `${t(l)} (${(o[k] || []).length})` })); p.appendChild(table(cols, o[k])); });
+      const cols = ["data_ora", "nome", "email", "item_id", "prodotto", "quantita", "persone", "importo_riga", "totale_ordine"].map((c) => col(c, c === "prodotto"));
+      ["vasi", "masterclass", "certificati"].forEach((k) => { p.appendChild(el("h3", { text: `${t("types")[k]} (${(o[k] || []).length})` })); p.appendChild(table(cols, o[k])); });
     } else {
       if (!o) { p.appendChild(el("p", { class: "adm-empty", text: t("noOrders") })); return; }
-      p.appendChild(table(["numero", "data_ora", "stato", "formato", "destinatario", "mittente", "persone", "email_acquirente", "email_destinatario", "valido_fino", "email_inviata"].map((k) => col(k, k)), o.emessi));
+      p.appendChild(table(["numero", "data_ora", "stato", "formato", "destinatario", "mittente", "persone", "email_acquirente", "email_destinatario", "valido_fino", "email_inviata"].map((c) => col(c)), o.emessi));
     }
   }
 
   function showMsg(key, info) { const m = $("adm-msg"); m.textContent = key ? t(key) + (info ? ` [${info}]` : "") : ""; m.hidden = !key; }
-  function show(loggedIn) {
-    $("adm-login").hidden = loggedIn; $("adm-dash").hidden = !loggedIn;
-    $("adm-logout").hidden = !loggedIn; $("adm-user").hidden = !loggedIn;
-  }
+  function show(loggedIn) { $("adm-login").hidden = loggedIn; $("adm-dash").hidden = !loggedIn; $("adm-logout").hidden = !loggedIn; $("adm-user").hidden = !loggedIn; }
   function logout(msg, info) { sessionStorage.removeItem(TOKEN_KEY); data = null; show(false); showMsg(msg || "", info); }
 
   async function load() {
@@ -106,7 +291,6 @@
       if (!res.ok) { let info = `HTTP ${res.status}`; try { const b = await res.json(); info += ` ${b.error || ""}`.trimEnd(); } catch (_) { /* corpo non JSON */ } logout("failed", info); return; }
       data = await res.json();
       show(true);
-      $("adm-user").textContent = `${data.user.email} · ${t("role")[data.user.role] || data.user.role}`;
       render();
     } catch (err) { logout("failed", "network"); }
   }
