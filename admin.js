@@ -117,7 +117,7 @@
       const res = await fetch(`${CFG.api}?action=login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ credential: resp.credential }) });
       if (res.status === 403) {
         let info = "";
-        try { const b = await res.json(); info = `${b.reason || ""} env=${b.env_list} sheet=${b.sheet_list}`.trim(); } catch (_) { /* corpo non JSON */ }
+        try { const b = await res.json(); info = `${b.reason || ""} env=${b.env_list} sheet=${b.sheet_list}${b.signed_in_as ? " account=" + b.signed_in_as : ""}`.trim(); } catch (_) { /* corpo non JSON */ }
         showMsg("denied", info); return;
       }
       if (!res.ok) {
