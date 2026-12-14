@@ -83,3 +83,4 @@ td.wrap{ white-space:normal; min-width:200px; }
   .adm-form{ padding:14px; max-height:100dvh; }
   .adm-btn{ padding:9px 12px; }
 }
+.adm-row-off td{ color:#9a948e; background:#faf6f6; text-decoration:line-through; } .adm-row-off td:nth-child(4){ text-decoration:none; color:#b42318; font-weight:600; }

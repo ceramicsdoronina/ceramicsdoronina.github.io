@@ -10,6 +10,7 @@
   // ---------- testi dell'interfaccia ----------
   const T = {
     it: { title: "Amministrazione", loginTitle: "Accesso riservato", loginText: "Accedi con l'account Google autorizzato.", logout: "Esci", loading: "Caricamento…",
+      stdEditNote: "Qui puoi escludere date (ferie, eventi) o riattivarle. Si scrive nella scheda DateNoWorkshop del foglio. Le prenotazioni gia' fatte non vengono cancellate.", stdRange: "Escludi o riattiva un intervallo di date", from: "Dal", to: "Al", exclude: "Escludi", reactivate: "Riattiva", excluded: "Escluso", bookable: "Prenotabile", errRange: "Intervallo non valido (massimo 120 giorni).", rangeDone: "Fatto. La pagina si aggiorna.", day: "Giorno", status: "Stato", handSeats: "Posti mano", wheelSeats: "Posti tornio",
       chartTrend: "Andamento (grafico a barre)", chartType: "Per tipo di acquisto (torta)", chartCountry: "Per provenienza (torta)", other: "Altri", chartHint: "Tocca una barra per vedere quel periodo.",
       notConfigured: "Accesso Google non ancora configurato (manca l'ID client).", denied: "Questo account Google non e' autorizzato.", failed: "Accesso non riuscito. Riprova.", sessionEnd: "Sessione scaduta: accedi di nuovo.",
       tabRevenue: "Incassi", tabOffers: "Offerte", tabStd: "Workshop prenotabili", tabOrders: "Ordini", tabCerts: "Certificati",
@@ -27,6 +28,7 @@
       errValue: "Valore non valido", errExists: "Esiste gia' un'offerta con questo codice.", errId: "Codice non valido (es. v12, mc5, gc-10).", errGeneric: "Salvataggio non riuscito. Riprova.", errReadOnly: "Il tuo accesso e' in sola lettura.",
       sitePropagation: "Le modifiche compaiono sul sito entro pochi minuti.", photoNote: "Le foto vanno caricate a parte nella cartella del sito; qui si scrive solo il nome del file." },
     en: { title: "Administration", loginTitle: "Restricted access", loginText: "Sign in with your authorised Google account.", logout: "Sign out", loading: "Loading…",
+      stdEditNote: "Here you can exclude dates (holidays, events) or reactivate them. It writes to the DateNoWorkshop tab of the sheet. Existing bookings are not cancelled.", stdRange: "Exclude or reactivate a range of dates", from: "From", to: "To", exclude: "Exclude", reactivate: "Reactivate", excluded: "Excluded", bookable: "Bookable", errRange: "Invalid range (120 days at most).", rangeDone: "Done. The page refreshes.", day: "Day", status: "Status", handSeats: "Hand-building seats", wheelSeats: "Wheel seats",
       chartTrend: "Trend (bar chart)", chartType: "By type of purchase (pie)", chartCountry: "By origin (pie)", other: "Other", chartHint: "Tap a bar to see that period.",
       notConfigured: "Google sign-in is not configured yet (client ID missing).", denied: "This Google account is not authorised.", failed: "Sign-in failed. Please retry.", sessionEnd: "Session expired: please sign in again.",
       tabRevenue: "Revenue", tabOffers: "Offers", tabStd: "Bookable workshops", tabOrders: "Orders", tabCerts: "Gift certificates",
@@ -44,6 +46,7 @@
       errValue: "Invalid value", errExists: "An offer with this code already exists.", errId: "Invalid code (e.g. v12, mc5, gc-10).", errGeneric: "Could not save. Please retry.", errReadOnly: "Your access is read-only.",
       sitePropagation: "Changes appear on the site within a few minutes.", photoNote: "Photos are uploaded separately to the site folder; here you only write the file name." },
     ru: { title: "Администрирование", loginTitle: "Закрытый доступ", loginText: "Войдите через авторизованный аккаунт Google.", logout: "Выйти", loading: "Загрузка…",
+      stdEditNote: "Здесь можно исключить даты (отпуск, события) или вернуть их. Изменения записываются во вкладку DateNoWorkshop таблицы. Уже сделанные бронирования не отменяются.", stdRange: "Исключить или вернуть диапазон дат", from: "С", to: "По", exclude: "Исключить", reactivate: "Вернуть", excluded: "Исключена", bookable: "Доступна", errRange: "Неверный диапазон (не более 120 дней).", rangeDone: "Готово. Страница обновляется.", day: "День", status: "Статус", handSeats: "Места: лепка", wheelSeats: "Места: круг",
       chartTrend: "Динамика (столбчатая диаграмма)", chartType: "По типу покупки (круговая)", chartCountry: "По происхождению (круговая)", other: "Другие", chartHint: "Нажмите на столбец, чтобы увидеть этот период.",
       notConfigured: "Вход через Google ещё не настроен (нет ID клиента).", denied: "Этот аккаунт Google не авторизован.", failed: "Не удалось войти. Повторите попытку.", sessionEnd: "Сессия истекла: войдите снова.",
       tabRevenue: "Доходы", tabOffers: "Предложения", tabStd: "Доступные мастер-классы", tabOrders: "Заказы", tabCerts: "Сертификаты",
@@ -333,6 +336,49 @@
     } catch (_) { return { ok: false, error: "network" }; }
   }
 
+  // ---------- scheda Workshop prenotabili (date escludibili) ----------
+  function renderStdTab(p) {
+    const list = data.workshopDates;
+    if (!list) {  // script piu' vecchio della versione 17: solo l'elenco delle sessioni libere
+      p.appendChild(table([
+        { label: t("date"), get: (r) => r.date }, { label: t("time"), get: (r) => r.time },
+        { label: t("kind"), get: (r) => (HANDS[r.kind] || {})[lang] || r.kind }, { label: t("seats"), get: (r) => `${r.seatsFree}/${r.seatsTotal}` },
+        { label: t("price"), get: (r) => eur(r.priceCents / 100) }, { label: t("id"), get: (r) => r.id }], data.standard));
+      return;
+    }
+    const seats = {};
+    (data.standard || []).forEach((r) => { (seats[r.date] = seats[r.date] || {})[r.kind] = `${r.seatsFree}/${r.seatsTotal}`; });
+    const wd = (iso) => new Intl.DateTimeFormat(lang, { weekday: "long", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+    const dfmt = (iso) => new Intl.DateTimeFormat(lang, { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }).format(new Date(`${iso}T12:00:00Z`));
+    if (!data.canEdit) p.appendChild(el("p", { class: "adm-note", text: t("readOnly") }));
+    else {
+      p.appendChild(el("p", { class: "adm-note", text: t("stdEditNote") }));
+      const from = el("input", { type: "date" }), to = el("input", { type: "date" });
+      const msg = el("p", { class: "adm-error", role: "alert", hidden: "hidden" });
+      const run = async (blocked) => {
+        msg.hidden = true;
+        if (!from.value) { msg.textContent = t("errRange"); msg.hidden = false; return; }
+        const res = await post("nodates", { from: from.value, to: to.value || from.value, blocked });
+        if (!res.ok) { msg.textContent = res.error === "bad_range" || res.error === "bad_request" ? t("errRange") : t("errGeneric"); msg.hidden = false; return; }
+        await load();
+      };
+      const bx = el("button", { type: "button", class: "adm-btn", text: t("exclude") }), br = el("button", { type: "button", class: "adm-btn", text: t("reactivate") });
+      bx.addEventListener("click", () => run(true)); br.addEventListener("click", () => run(false));
+      p.appendChild(el("h4", { text: t("stdRange") }));
+      p.appendChild(el("div", { class: "adm-filters" }, [el("label", {}, [el("span", { text: t("from") + " " }), from]), el("label", {}, [el("span", { text: t("to") + " " }), to]), bx, br]));
+      p.appendChild(msg);
+    }
+    const cols = [
+      { label: t("date"), get: (r) => dfmt(r.date) }, { label: t("day"), get: (r) => wd(r.date) }, { label: t("time"), get: (r) => r.time },
+      { label: t("status"), get: (r) => (r.blocked ? t("excluded") : t("bookable")) },
+      { label: t("handSeats"), get: (r) => (r.blocked ? "" : (seats[r.date] || {}).sh || "") }, { label: t("wheelSeats"), get: (r) => (r.blocked ? "" : (seats[r.date] || {}).sw || "") },
+    ];
+    if (data.canEdit) cols.push({ label: "", node: (r) => { const b = el("button", { type: "button", class: "adm-btn", text: r.blocked ? t("reactivate") : t("exclude") }); b.addEventListener("click", async () => { const res = await post("nodates", { from: r.date, blocked: !r.blocked }); if (res.ok) await load(); }); return b; } });
+    const wrap = table(cols, list);
+    wrap.querySelectorAll && wrap.querySelectorAll("tbody tr").forEach((tr, i) => { if (list[i] && list[i].blocked) tr.className = "adm-row-off"; });
+    p.appendChild(wrap);
+  }
+
   // ---------- render ----------
   function render() {
     document.documentElement.lang = lang;
@@ -350,12 +396,8 @@
     const o = data.orders;
     if (tab === "revenue") renderRevenue(p);
     else if (tab === "offers") renderOffers(p);
-    else if (tab === "std") {
-      p.appendChild(table([
-        { label: t("date"), get: (r) => r.date }, { label: t("time"), get: (r) => r.time },
-        { label: t("kind"), get: (r) => (HANDS[r.kind] || {})[lang] || r.kind }, { label: t("seats"), get: (r) => `${r.seatsFree}/${r.seatsTotal}` },
-        { label: t("price"), get: (r) => eur(r.priceCents / 100) }, { label: t("id"), get: (r) => r.id }], data.standard));
-    } else if (tab === "orders") {
+    else if (tab === "std") renderStdTab(p);
+    else if (tab === "orders") {
       if (!o) { p.appendChild(el("p", { class: "adm-empty", text: t("noOrders") })); return; }
       const cols = ["data_ora", "nome", "email", "item_id", "prodotto", "quantita", "persone", "importo_riga", "totale_ordine"].map((c) => col(c, c === "prodotto"));
       ["vasi", "masterclass", "certificati"].forEach((k) => { p.appendChild(el("h3", { text: `${t("types")[k]} (${(o[k] || []).length})` })); p.appendChild(table(cols, o[k])); });
