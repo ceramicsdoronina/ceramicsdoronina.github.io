@@ -10,6 +10,7 @@
   // ---------- testi dell'interfaccia ----------
   const T = {
     it: { title: "Amministrazione", loginTitle: "Accesso riservato", loginText: "Accedi con l'account Google autorizzato.", logout: "Esci", loading: "Caricamento…",
+      chartTrend: "Andamento (grafico a barre)", chartType: "Per tipo di acquisto (torta)", chartCountry: "Per provenienza (torta)", other: "Altri", chartHint: "Tocca una barra per vedere quel periodo.",
       notConfigured: "Accesso Google non ancora configurato (manca l'ID client).", denied: "Questo account Google non e' autorizzato.", failed: "Accesso non riuscito. Riprova.", sessionEnd: "Sessione scaduta: accedi di nuovo.",
       tabRevenue: "Incassi", tabOffers: "Offerte", tabStd: "Workshop prenotabili", tabOrders: "Ordini", tabCerts: "Certificati",
       readOnly: "Sola lettura: il tuo accesso non permette modifiche.", none: "Nessun dato.", noOrders: "Dati non disponibili (aggiorna lo Script Apps alla versione 16).",
@@ -26,6 +27,7 @@
       errValue: "Valore non valido", errExists: "Esiste gia' un'offerta con questo codice.", errId: "Codice non valido (es. v12, mc5, gc-10).", errGeneric: "Salvataggio non riuscito. Riprova.", errReadOnly: "Il tuo accesso e' in sola lettura.",
       sitePropagation: "Le modifiche compaiono sul sito entro pochi minuti.", photoNote: "Le foto vanno caricate a parte nella cartella del sito; qui si scrive solo il nome del file." },
     en: { title: "Administration", loginTitle: "Restricted access", loginText: "Sign in with your authorised Google account.", logout: "Sign out", loading: "Loading…",
+      chartTrend: "Trend (bar chart)", chartType: "By type of purchase (pie)", chartCountry: "By origin (pie)", other: "Other", chartHint: "Tap a bar to see that period.",
       notConfigured: "Google sign-in is not configured yet (client ID missing).", denied: "This Google account is not authorised.", failed: "Sign-in failed. Please retry.", sessionEnd: "Session expired: please sign in again.",
       tabRevenue: "Revenue", tabOffers: "Offers", tabStd: "Bookable workshops", tabOrders: "Orders", tabCerts: "Gift certificates",
       readOnly: "Read-only: your access does not allow changes.", none: "No data.", noOrders: "Data not available (update the Apps Script to version 16).",
@@ -42,6 +44,7 @@
       errValue: "Invalid value", errExists: "An offer with this code already exists.", errId: "Invalid code (e.g. v12, mc5, gc-10).", errGeneric: "Could not save. Please retry.", errReadOnly: "Your access is read-only.",
       sitePropagation: "Changes appear on the site within a few minutes.", photoNote: "Photos are uploaded separately to the site folder; here you only write the file name." },
     ru: { title: "Администрирование", loginTitle: "Закрытый доступ", loginText: "Войдите через авторизованный аккаунт Google.", logout: "Выйти", loading: "Загрузка…",
+      chartTrend: "Динамика (столбчатая диаграмма)", chartType: "По типу покупки (круговая)", chartCountry: "По происхождению (круговая)", other: "Другие", chartHint: "Нажмите на столбец, чтобы увидеть этот период.",
       notConfigured: "Вход через Google ещё не настроен (нет ID клиента).", denied: "Этот аккаунт Google не авторизован.", failed: "Не удалось войти. Повторите попытку.", sessionEnd: "Сессия истекла: войдите снова.",
       tabRevenue: "Доходы", tabOffers: "Предложения", tabStd: "Доступные мастер-классы", tabOrders: "Заказы", tabCerts: "Сертификаты",
       readOnly: "Только просмотр: ваш доступ не позволяет вносить изменения.", none: "Нет данных.", noOrders: "Данные недоступны (обновите Apps Script до версии 16).",
@@ -135,6 +138,80 @@
   const country = (code) => { if (!code || code === "?") return t("unknown"); try { return new Intl.DisplayNames([lang], { type: "region" }).of(code) || code; } catch (_) { return code; } };
   const nameOf = (r) => r["name_" + lang] || r.name_it || r.name_en || r.name_ru || "";
 
+  // ---------- grafici (SVG senza librerie, si adattano alla larghezza) ----------
+  const NS = "http://www.w3.org/2000/svg";
+  const svg = (tag, attrs, children) => { const n = document.createElementNS(NS, tag); Object.entries(attrs || {}).forEach(([k, v]) => n.setAttribute(k, String(v))); (children || []).forEach((c) => c && n.appendChild(c)); return n; };
+  const TYPE_COLORS = { vasi: "#7a1f16", masterclass: "#2a6f77", certificati: "#d4a017" };
+  const PALETTE = ["#7a1f16", "#2a6f77", "#d4a017", "#6b4c9a", "#3f8f4f", "#c25a2c", "#8a8a8a"];
+  const shortKey = (kind, key) => (kind === "week" ? key.slice(5) : kind === "month" ? `${key.slice(5)}/${key.slice(2, 4)}` : key);
+  const compact = (n) => (n >= 1000 ? `${Math.round(n / 100) / 10}k` : String(Math.round(n)));
+
+  function barChart(list, kind) {
+    const rows = list.slice().reverse().slice(kind === "year" ? -10 : -12); // dal piu' vecchio al piu' recente
+    const W = 640, H = 290, L = 50, R = 8, Tp = 12, B = 38;
+    const order = ["vasi", "masterclass", "certificati"];
+    const totals = rows.map((r) => Math.max(r.revenue, Object.values(r.byType).reduce((a, b) => a + b, 0)));
+    const max = Math.max(10, ...totals);
+    const step = Math.pow(10, Math.floor(Math.log10(max / 4))) * ([1, 2, 5, 10].find((m) => (Math.pow(10, Math.floor(Math.log10(max / 4))) * m) >= max / 4) || 10);
+    const top = Math.ceil(max / step) * step;
+    const y = (v) => Tp + (H - Tp - B) * (1 - v / top);
+    const slot = (W - L - R) / Math.max(1, rows.length);
+    const bw = Math.min(46, slot * 0.7);
+    const g = svg("svg", { viewBox: `0 0 ${W} ${H}`, class: "adm-chart", role: "img", preserveAspectRatio: "xMidYMid meet" });
+    for (let v = 0; v <= top; v += step) {
+      g.appendChild(svg("line", { x1: L, x2: W - R, y1: y(v), y2: y(v), stroke: "#eee6da" }));
+      const tx = svg("text", { x: L - 6, y: y(v) + 4, "text-anchor": "end", "font-size": 15, fill: "#6b6560" }); tx.textContent = compact(v); g.appendChild(tx);
+    }
+    rows.forEach((r, i) => {
+      const x = L + slot * i + (slot - bw) / 2;
+      let acc = 0;
+      const bar = svg("g", { class: "adm-bar", tabindex: "0", role: "button" });
+      const tt = svg("title", {}); tt.textContent = `${r.key}: ${eur(r.revenue)} · ${r.orders} ${t("orders")}`; bar.appendChild(tt);
+      const parts = [...order, ...Object.keys(r.byType).filter((k) => !order.includes(k))];
+      parts.forEach((k) => {
+        const v = r.byType[k] || 0; if (!v) return;
+        bar.appendChild(svg("rect", { x, y: y(acc + v), width: bw, height: Math.max(0, y(acc) - y(acc + v)), fill: TYPE_COLORS[k] || "#8a8a8a", rx: 2 }));
+        acc += v;
+      });
+      if (!acc) bar.appendChild(svg("rect", { x, y: y(r.revenue), width: bw, height: Math.max(1, y(0) - y(r.revenue)), fill: "#8a8a8a", rx: 2 }));
+      bar.appendChild(svg("rect", { x: x - 2, y: Tp, width: bw + 4, height: H - Tp - B, fill: "transparent" })); // zona di tocco piu' ampia
+      bar.addEventListener("click", () => { period.key = r.key; render(); });
+      g.appendChild(bar);
+      if (rows.length <= 6 || i % 2 === 0) { const lx = svg("text", { x: x + bw / 2, y: H - 14, "text-anchor": "middle", "font-size": 15, fill: r.key === period.key ? "#7a1f16" : "#6b6560", "font-weight": r.key === period.key ? "700" : "400" }); lx.textContent = shortKey(kind, r.key); g.appendChild(lx); }
+    });
+    const legend = el("div", { class: "adm-legend" }, order.map((k) => el("span", {}, [el("i", { style: `background:${TYPE_COLORS[k]}` }), document.createTextNode(t("types")[k])])));
+    return el("div", {}, [g, legend, el("p", { class: "adm-note", text: t("chartHint") })]);
+  }
+
+  function donut(items, centerText) {
+    const total = items.reduce((a, b) => a + b.value, 0);
+    if (!total) return el("p", { class: "adm-empty", text: t("none") });
+    const S = 200, c = S / 2, rOut = 92, rIn = 56;
+    const g = svg("svg", { viewBox: `0 0 ${S} ${S}`, class: "adm-donut", role: "img" });
+    let a0 = -Math.PI / 2;
+    const pt = (r, a) => [c + r * Math.cos(a), c + r * Math.sin(a)];
+    items.forEach((it, i) => {
+      const frac = it.value / total;
+      const color = it.color || PALETTE[i % PALETTE.length];
+      const tt = svg("title", {}); tt.textContent = `${it.label}: ${eur(it.value)} (${Math.round(frac * 100)}%)`;
+      if (frac >= 0.9999) { g.appendChild(svg("circle", { cx: c, cy: c, r: (rOut + rIn) / 2, fill: "none", stroke: color, "stroke-width": rOut - rIn }, [tt])); return; }
+      const a1 = a0 + frac * 2 * Math.PI, large = frac > 0.5 ? 1 : 0;
+      const [x0, y0] = pt(rOut, a0), [x1, y1] = pt(rOut, a1), [x2, y2] = pt(rIn, a1), [x3, y3] = pt(rIn, a0);
+      g.appendChild(svg("path", { d: `M${x0} ${y0} A${rOut} ${rOut} 0 ${large} 1 ${x1} ${y1} L${x2} ${y2} A${rIn} ${rIn} 0 ${large} 0 ${x3} ${y3} Z`, fill: color }, [tt]));
+      a0 = a1;
+    });
+    const tx = svg("text", { x: c, y: c + 5, "text-anchor": "middle", "font-size": 15, "font-weight": "700", fill: "#2b2522" }); tx.textContent = centerText; g.appendChild(tx);
+    const legend = el("ul", { class: "adm-legend-list" }, items.map((it, i) => el("li", {}, [el("i", { style: `background:${it.color || PALETTE[i % PALETTE.length]}` }), el("span", { text: it.label }), el("strong", { text: `${eur(it.value)} · ${Math.round((it.value / total) * 100)}%` })])));
+    return el("div", { class: "adm-donut-box" }, [g, legend]);
+  }
+
+  // sezione a comparsa: aperta di default solo dove c'e' spazio (schermi larghi)
+  function section(title, openDesktop, build) {
+    const d = el("details", { class: "adm-section" }, [el("summary", { text: title }), build()]);
+    if (openDesktop || (window.matchMedia && window.matchMedia("(min-width: 700px)").matches)) d.setAttribute("open", "open");
+    return d;
+  }
+
   // ---------- scheda Incassi ----------
   function renderRevenue(p) {
     const s = data.stats;
@@ -152,7 +229,17 @@
     bar.appendChild(el("label", {}, [el("span", { text: t("by") + " " }), kindSel])); bar.appendChild(keySel);
     p.appendChild(bar);
     if (!cur) { p.appendChild(el("p", { class: "adm-empty", text: t("none") })); return; }
+    p.appendChild(section(t("chartTrend"), true, () => barChart(list, period.kind)));
     p.appendChild(el("h3", { text: `${cur.key} · ${eur(cur.revenue)} · ${cur.orders} ${t("orders")}` }));
+    const typeItems = Object.entries(cur.byType).filter(([, v]) => v > 0).sort((a, b) => b[1] - a[1]).map(([k, v]) => ({ label: t("types")[k] || k, value: v, color: TYPE_COLORS[k] }));
+    const countries = Object.entries(cur.byCountry).sort((a, b) => b[1].amount - a[1].amount);
+    const top = countries.slice(0, 5).map(([k, v]) => ({ label: country(k), value: v.amount }));
+    const rest = countries.slice(5).reduce((a, [, v]) => a + v.amount, 0);
+    if (rest > 0) top.push({ label: t("other"), value: rest, color: "#8a8a8a" });
+    p.appendChild(el("div", { class: "adm-donuts" }, [
+      section(t("chartType"), false, () => donut(typeItems, eur(cur.revenue))),
+      section(t("chartCountry"), false, () => donut(top, eur(cur.revenue))),
+    ]));
     p.appendChild(el("h4", { text: t("byType") }));
     p.appendChild(table([{ label: t("type"), get: (r) => t("types")[r[0]] || r[0] }, { label: t("amount"), get: (r) => eur(r[1]) }],
       Object.entries(cur.byType).sort((a, b) => b[1] - a[1])));
