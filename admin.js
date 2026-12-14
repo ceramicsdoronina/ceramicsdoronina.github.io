@@ -95,7 +95,7 @@
     $("adm-login").hidden = loggedIn; $("adm-dash").hidden = !loggedIn;
     $("adm-logout").hidden = !loggedIn; $("adm-user").hidden = !loggedIn;
   }
-  function logout(msg) { sessionStorage.removeItem(TOKEN_KEY); data = null; show(false); showMsg(msg || ""); }
+  function logout(msg, info) { sessionStorage.removeItem(TOKEN_KEY); data = null; show(false); showMsg(msg || "", info); }
 
   async function load() {
     const token = sessionStorage.getItem(TOKEN_KEY);
@@ -103,12 +103,12 @@
     try {
       const res = await fetch(`${CFG.api}?action=data`, { headers: { Authorization: `Bearer ${token}` } });
       if (res.status === 401 || res.status === 403) { logout(res.status === 401 ? "sessionEnd" : "denied"); return; }
-      if (!res.ok) throw new Error("http");
+      if (!res.ok) { let info = `HTTP ${res.status}`; try { const b = await res.json(); info += ` ${b.error || ""}`.trimEnd(); } catch (_) { /* corpo non JSON */ } logout("failed", info); return; }
       data = await res.json();
       show(true);
       $("adm-user").textContent = `${data.user.email} · ${t("role")[data.user.role] || data.user.role}`;
       render();
-    } catch (_) { logout("failed"); }
+    } catch (err) { logout("failed", "network"); }
   }
 
   async function onCredential(resp) {
