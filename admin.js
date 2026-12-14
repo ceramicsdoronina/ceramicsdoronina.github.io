@@ -90,7 +90,7 @@
     }
   }
 
-  function showMsg(key) { const m = $("adm-msg"); m.textContent = key ? t(key) : ""; m.hidden = !key; }
+  function showMsg(key, info) { const m = $("adm-msg"); m.textContent = key ? t(key) + (info ? ` [${info}]` : "") : ""; m.hidden = !key; }
   function show(loggedIn) {
     $("adm-login").hidden = loggedIn; $("adm-dash").hidden = !loggedIn;
     $("adm-logout").hidden = !loggedIn; $("adm-user").hidden = !loggedIn;
@@ -116,10 +116,14 @@
     try {
       const res = await fetch(`${CFG.api}?action=login`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ credential: resp.credential }) });
       if (res.status === 403) { showMsg("denied"); return; }
-      if (!res.ok) { showMsg("failed"); return; }
+      if (!res.ok) {
+        let info = `HTTP ${res.status}`;
+        try { const b = await res.json(); info += ` ${b.error || ""} ${b.reason || ""}`.trimEnd(); } catch (_) { /* corpo non JSON */ }
+        showMsg("failed", info); return;
+      }
       sessionStorage.setItem(TOKEN_KEY, (await res.json()).token);
       await load();
-    } catch (_) { showMsg("failed"); }
+    } catch (err) { showMsg("failed", "network"); }
   }
 
   function initGoogle() {
