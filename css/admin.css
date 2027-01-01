@@ -87,3 +87,13 @@ td.wrap{ white-space:normal; min-width:200px; }
 .adm-photo{ display:flex; align-items:center; gap:8px; flex-wrap:wrap; margin-top:6px; }
 .adm-photo .adm-btn{ padding:4px 10px; font-size:.9em; }
 .adm-photo-note{ color:#6b6560; }
+.adm-btn.danger{ color:#b42318; border-color:#e7b5af; }
+.adm-grid{ display:grid; grid-template-columns:repeat(auto-fill,minmax(120px,1fr)); gap:10px; margin:8px 0 12px; }
+.adm-tile{ display:flex; flex-direction:column; align-items:center; gap:4px; border:1px solid #e8dfd2; border-radius:10px; padding:6px; background:#fff; font:inherit; text-align:center; cursor:pointer; position:relative; }
+.adm-tile input[type=checkbox]{ position:absolute; top:8px; left:8px; width:18px; height:18px; }
+.adm-tile small{ word-break:break-all; color:#6b6560; font-size:11px; }
+.adm-thumb{ width:100%; aspect-ratio:1; object-fit:cover; border-radius:6px; background:#f3ece1; }
+button.adm-tile.pick:hover{ border-color:#7a1f16; }
+.adm-card-dl{ display:grid; grid-template-columns:max-content 1fr; gap:4px 14px; margin:0; }
+.adm-card-dl dt{ font-weight:600; color:#6b2a24; } .adm-card-dl dd{ margin:0; overflow-wrap:anywhere; }
+@media (max-width:700px){ .adm-card-dl{ grid-template-columns:1fr; } .adm-grid{ grid-template-columns:repeat(auto-fill,minmax(96px,1fr)); } }

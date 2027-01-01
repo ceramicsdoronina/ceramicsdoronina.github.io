@@ -26,7 +26,19 @@ test("admin page: the three languages have the same keys", () => {
 test("admin page: each photo field has an upload button that shrinks the image and posts it to the upload action", () => {
   const src = fs.readFileSync(path.join(__dirname, "..", "admin.js"), "utf8");
   assert.match(src, /\/\^img\\d\$\/\.test\(f\)/);
-  assert.match(src, /post\("upload", \{ tab: k, name, data \}\)/);
+  assert.match(src, /post\("upload", \{ tab: target, name, data \}\)/);
   assert.match(src, /createImageBitmap/);
   assert.match(src, /1600/);
+});
+
+test("admin page: separate pages per offer kind, Foto vasi and Vasi vecchi pages, delete = archive, picker for new vases", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "admin.js"), "utf8");
+  const html = fs.readFileSync(path.join(__dirname, "..", "admin.html"), "utf8");
+  assert.match(src, /\["vasi", t\("types"\)\.vasi\], \["masterclass", t\("types"\)\.masterclass\], \["certificati", t\("types"\)\.certificati\]/);
+  assert.match(src, /renderOffers\(p, tab\)/);
+  assert.match(src, /post\("archive", \{ tab: "vasi", id: r\.id \}\)/);
+  ["fotodelete", "vecchidelete", "vecchicopy", "usephoto"].forEach((a) => assert.ok(src.includes(`post("${a}"`), a));
+  assert.ok(src.includes('uploadOne("fotovasi"'), "library upload");
+  assert.match(html, /id="adm-picker"/);
+  assert.doesNotMatch(src, /innerHTML/);
 });

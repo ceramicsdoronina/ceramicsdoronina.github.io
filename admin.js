@@ -26,7 +26,7 @@
       newTitle: "Nuova offerta", editTitle: "Modifica offerta", idLabel: "Codice (ID)", idHelp: "Non modificabile dopo la creazione.",
       confirmHide: "Nascondere questa offerta dal sito? Si puo' rimostrare in qualsiasi momento.",
       errValue: "Valore non valido", errExists: "Esiste gia' un'offerta con questo codice.", errId: "Codice non valido (es. v12, mc5, gc-10).", errGeneric: "Salvataggio non riuscito. Riprova.", errReadOnly: "Il tuo accesso e' in sola lettura.",
-      sitePropagation: "Le modifiche compaiono sul sito entro pochi minuti.", photoNote: "Le foto si caricano con il pulsante \"Carica foto\" accanto a ogni campo foto.", upPhoto: "Carica foto", upBusy: "Caricamento…", upDone: "Foto caricata: compare sul sito entro 1-2 minuti.", upErrBig: "Foto troppo grande.", upErrImage: "Formato non valido: usa una foto JPG, PNG o WebP.", upErrConf: "Caricamento non attivo: manca la configurazione GitHub.", upErrGeneric: "Caricamento non riuscito. Riprova." },
+      sitePropagation: "Le modifiche compaiono sul sito entro pochi minuti.", photoNote: "Le foto si caricano con il pulsante \"Carica foto\" accanto a ogni campo foto.", upPhoto: "Carica foto", upBusy: "Caricamento…", upDone: "Foto caricata: compare sul sito entro 1-2 minuti.", upErrBig: "Foto troppo grande.", upErrImage: "Formato non valido: usa una foto JPG, PNG o WebP.", upErrConf: "Caricamento non attivo: manca la configurazione GitHub.", upErrGeneric: "Caricamento non riuscito. Riprova.", tabPhotos: "Foto vasi", tabOld: "Vasi vecchi", del: "Elimina", close: "Chiudi", done: "Fatto.", loadingShort: "Caricamento…", errBusy: "GitHub è occupato: riprova tra un attimo.", confirmDel: "Eliminare questo vaso? Le sue foto e la scheda completa vengono salvate in Vasi vecchi; il vaso sparisce dal sito e dalla tabella.", delFailed: "Eliminazione non riuscita. Riprova.", delHalf: "Foto e scheda sono state salvate in Vasi vecchi, ma il vaso è ancora nella tabella. Riprova a eliminarlo.", delScript: "Serve la versione 19 dello script Google: ridistribuiscilo.", libTitle: "Foto vasi (da usare per i nuovi vasi)", libUpload: "Carica foto (anche più di una)", libEmpty: "Nessuna foto in attesa.", libDelSel: "Elimina le selezionate", libConfirm: "Eliminare definitivamente le foto selezionate?", thumbNote: "Le miniature compaiono 1-2 minuti dopo il caricamento.", oldTitle: "Vasi vecchi (archivio dei vasi eliminati)", oldEmpty: "Nessun vaso archiviato.", oldCard: "Scheda", oldCopy: "Copia le foto selezionate in Foto vasi", oldDel: "Elimina definitivamente", oldConfirm: "Eliminare definitivamente questo vaso archiviato con tutte le sue foto? Non si può annullare.", oldNoCard: "La scheda non è ancora disponibile: riprova tra 1-2 minuti.", oldPick: "Seleziona le foto da copiare.", copied: "Foto copiate in Foto vasi.", pickLib: "Da Foto vasi", pickOld: "Da Vasi vecchi", pickTitle: "Scegli una foto", pickLibHelp: "La foto scelta viene spostata nella cartella del sito al salvataggio.", pickOldHelp: "La foto scelta viene copiata: l'archivio resta com'è.", pickNone: "Nessuna foto disponibile.", chosenLib: "Da Foto vasi: verrà spostata al salvataggio.", chosenOld: "Da Vasi vecchi: verrà copiata al salvataggio." },
     en: { title: "Administration", loginTitle: "Restricted access", loginText: "Sign in with your authorised Google account.", logout: "Sign out", loading: "Loading…",
       stdEditNote: "Here you can exclude dates (holidays, events) or reactivate them. It writes to the DateNoWorkshop tab of the sheet. Existing bookings are not cancelled.", stdRange: "Exclude or reactivate a range of dates", from: "From", to: "To", exclude: "Exclude", reactivate: "Reactivate", excluded: "Excluded", bookable: "Bookable", errRange: "Invalid range (120 days at most).", rangeDone: "Done. The page refreshes.", day: "Day", status: "Status", handSeats: "Hand-building seats", wheelSeats: "Wheel seats",
       chartTrend: "Trend (bar chart)", chartType: "By type of purchase (pie)", chartCountry: "By origin (pie)", other: "Other", chartHint: "Tap a bar to see that period.",
@@ -44,7 +44,7 @@
       newTitle: "New offer", editTitle: "Edit offer", idLabel: "Code (ID)", idHelp: "Cannot be changed after creation.",
       confirmHide: "Hide this offer from the site? You can show it again at any time.",
       errValue: "Invalid value", errExists: "An offer with this code already exists.", errId: "Invalid code (e.g. v12, mc5, gc-10).", errGeneric: "Could not save. Please retry.", errReadOnly: "Your access is read-only.",
-      sitePropagation: "Changes appear on the site within a few minutes.", photoNote: "Photos are uploaded with the \"Upload photo\" button next to each photo field.", upPhoto: "Upload photo", upBusy: "Uploading…", upDone: "Photo uploaded: it shows on the site within 1-2 minutes.", upErrBig: "Photo too large.", upErrImage: "Invalid format: use a JPG, PNG or WebP photo.", upErrConf: "Upload is off: the GitHub setup is missing.", upErrGeneric: "Upload failed. Please retry." },
+      sitePropagation: "Changes appear on the site within a few minutes.", photoNote: "Photos are uploaded with the \"Upload photo\" button next to each photo field.", upPhoto: "Upload photo", upBusy: "Uploading…", upDone: "Photo uploaded: it shows on the site within 1-2 minutes.", upErrBig: "Photo too large.", upErrImage: "Invalid format: use a JPG, PNG or WebP photo.", upErrConf: "Upload is off: the GitHub setup is missing.", upErrGeneric: "Upload failed. Please retry.", tabPhotos: "Vase photos", tabOld: "Old vases", del: "Delete", close: "Close", done: "Done.", loadingShort: "Loading…", errBusy: "GitHub is busy: retry in a moment.", confirmDel: "Delete this vase? Its photos and full card are saved in Old vases; the vase disappears from the site and from the table.", delFailed: "Could not delete. Please retry.", delHalf: "Photos and card were saved in Old vases, but the vase is still in the table. Retry the deletion.", delScript: "Version 19 of the Google script is needed: redeploy it.", libTitle: "Vase photos (for future vases)", libUpload: "Upload photos (several at once)", libEmpty: "No photos waiting.", libDelSel: "Delete selected", libConfirm: "Permanently delete the selected photos?", thumbNote: "Thumbnails appear 1-2 minutes after the upload.", oldTitle: "Old vases (archive of deleted vases)", oldEmpty: "No archived vases.", oldCard: "Card", oldCopy: "Copy selected photos to Vase photos", oldDel: "Delete permanently", oldConfirm: "Permanently delete this archived vase with all its photos? This cannot be undone.", oldNoCard: "The card is not available yet: retry in 1-2 minutes.", oldPick: "Select the photos to copy.", copied: "Photos copied to Vase photos.", pickLib: "From Vase photos", pickOld: "From Old vases", pickTitle: "Choose a photo", pickLibHelp: "The chosen photo is moved to the site folder when you save.", pickOldHelp: "The chosen photo is copied: the archive stays as it is.", pickNone: "No photos available.", chosenLib: "From Vase photos: it will be moved on save.", chosenOld: "From Old vases: it will be copied on save." },
     ru: { title: "Администрирование", loginTitle: "Закрытый доступ", loginText: "Войдите через авторизованный аккаунт Google.", logout: "Выйти", loading: "Загрузка…",
       stdEditNote: "Здесь можно исключить даты (отпуск, события) или вернуть их. Изменения записываются во вкладку DateNoWorkshop таблицы. Уже сделанные бронирования не отменяются.", stdRange: "Исключить или вернуть диапазон дат", from: "С", to: "По", exclude: "Исключить", reactivate: "Вернуть", excluded: "Исключена", bookable: "Доступна", errRange: "Неверный диапазон (не более 120 дней).", rangeDone: "Готово. Страница обновляется.", day: "День", status: "Статус", handSeats: "Места: лепка", wheelSeats: "Места: круг",
       chartTrend: "Динамика (столбчатая диаграмма)", chartType: "По типу покупки (круговая)", chartCountry: "По происхождению (круговая)", other: "Другие", chartHint: "Нажмите на столбец, чтобы увидеть этот период.",
@@ -62,7 +62,7 @@
       newTitle: "Новое предложение", editTitle: "Изменить предложение", idLabel: "Код (ID)", idHelp: "Нельзя изменить после создания.",
       confirmHide: "Скрыть это предложение с сайта? Его можно снова показать в любой момент.",
       errValue: "Недопустимое значение", errExists: "Предложение с таким кодом уже существует.", errId: "Недопустимый код (например v12, mc5, gc-10).", errGeneric: "Не удалось сохранить. Повторите попытку.", errReadOnly: "У вас доступ только для просмотра.",
-      sitePropagation: "Изменения появятся на сайте через несколько минут.", photoNote: "Фото загружаются кнопкой «Загрузить фото» рядом с каждым полем фото.", upPhoto: "Загрузить фото", upBusy: "Загрузка…", upDone: "Фото загружено: появится на сайте через 1-2 минуты.", upErrBig: "Фото слишком большое.", upErrImage: "Неверный формат: используйте фото JPG, PNG или WebP.", upErrConf: "Загрузка отключена: не настроен GitHub.", upErrGeneric: "Не удалось загрузить. Повторите попытку." },
+      sitePropagation: "Изменения появятся на сайте через несколько минут.", photoNote: "Фото загружаются кнопкой «Загрузить фото» рядом с каждым полем фото.", upPhoto: "Загрузить фото", upBusy: "Загрузка…", upDone: "Фото загружено: появится на сайте через 1-2 минуты.", upErrBig: "Фото слишком большое.", upErrImage: "Неверный формат: используйте фото JPG, PNG или WebP.", upErrConf: "Загрузка отключена: не настроен GitHub.", upErrGeneric: "Не удалось загрузить. Повторите попытку.", tabPhotos: "Фото ваз", tabOld: "Старые вазы", del: "Удалить", close: "Закрыть", done: "Готово.", loadingShort: "Загрузка…", errBusy: "GitHub занят: повторите через минуту.", confirmDel: "Удалить эту вазу? Её фото и полная карточка сохранятся в «Старых вазах»; ваза исчезнет с сайта и из таблицы.", delFailed: "Не удалось удалить. Повторите попытку.", delHalf: "Фото и карточка сохранены в «Старых вазах», но ваза ещё в таблице. Повторите удаление.", delScript: "Нужна версия 19 скрипта Google: разверните его заново.", libTitle: "Фото ваз (для новых ваз)", libUpload: "Загрузить фото (можно несколько)", libEmpty: "Нет фото в ожидании.", libDelSel: "Удалить выбранные", libConfirm: "Удалить выбранные фото навсегда?", thumbNote: "Миниатюры появятся через 1-2 минуты после загрузки.", oldTitle: "Старые вазы (архив удалённых ваз)", oldEmpty: "Нет вазов в архиве.", oldCard: "Карточка", oldCopy: "Скопировать выбранные фото в «Фото ваз»", oldDel: "Удалить навсегда", oldConfirm: "Удалить эту архивную вазу со всеми фото навсегда? Отменить нельзя.", oldNoCard: "Карточка пока недоступна: повторите через 1-2 минуты.", oldPick: "Выберите фото для копирования.", copied: "Фото скопированы в «Фото ваз».", pickLib: "Из «Фото ваз»", pickOld: "Из «Старых ваз»", pickTitle: "Выберите фото", pickLibHelp: "Выбранное фото переносится в папку сайта при сохранении.", pickOldHelp: "Выбранное фото копируется: архив не меняется.", pickNone: "Нет доступных фото.", chosenLib: "Из «Фото ваз»: будет перенесено при сохранении.", chosenOld: "Из «Старых ваз»: будет скопировано при сохранении." },
   };
 
   // ---------- nomi delle colonne (comprensibili in ogni lingua) ----------
@@ -255,14 +255,14 @@
   }
 
   // ---------- scheda Offerte (modificabili) ----------
-  function renderOffers(p) {
+  function renderOffers(p, kind) {
     if (!data.catalogue) {
       p.appendChild(el("p", { class: "adm-empty", text: t("noOrders") }));
       return;
     }
     if (data.canEdit) p.appendChild(el("p", { class: "adm-note", text: `${t("sitePropagation")} ${t("photoNote")}` }));
     else p.appendChild(el("p", { class: "adm-note", text: t("readOnly") }));
-    ["vasi", "masterclass", "certificati"].forEach((k) => {
+    [kind].forEach((k) => {
       const rows = (data.catalogue[k] || {}).rows || [];
       const bar = el("div", { class: "adm-filters" }, [el("h3", { text: `${t("types")[k]} (${rows.length})` })]);
       if (data.canEdit) { const b = el("button", { type: "button", class: "adm-btn", text: t("newItem") }); b.addEventListener("click", () => openForm(k, null)); bar.appendChild(b); }
@@ -274,7 +274,20 @@
         const isHidden = /^(no|0|false|nascosto|hidden)$/i.test(String(r.visibile || "").trim());
         const h = el("button", { type: "button", class: "adm-btn", text: isHidden ? t("show") : t("hide") });
         h.addEventListener("click", async () => { if (!isHidden && !confirm(t("confirmHide"))) return; await post("visibility", { tab: k, id: r.id, hidden: !isHidden }); await load(); });
-        box.appendChild(e); box.appendChild(h); return box;
+        box.appendChild(e); box.appendChild(h);
+        if (k === "vasi") {
+          const d = el("button", { type: "button", class: "adm-btn danger", text: t("del") });
+          d.addEventListener("click", async () => {
+            if (!confirm(t("confirmDel"))) return;
+            d.disabled = true;
+            const res = await post("archive", { tab: "vasi", id: r.id });
+            if (res.ok) { photos = null; await load(); return; }
+            d.disabled = false;
+            alert(res.error === "script_outdated" ? t("delScript") : res.error === "row_not_deleted" ? t("delHalf") : res.error === "github_busy" ? t("errBusy") : t("delFailed"));
+          });
+          box.appendChild(d);
+        }
+        return box;
       } });
       p.appendChild(table(cols, rows));
     });
@@ -300,32 +313,211 @@
     const blob = await new Promise((ok) => cv.toBlob(ok, "image/jpeg", 0.85));
     return new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = ko; r.readAsDataURL(blob); });
   }
+  // uploads one photo (shrunk) to images/<folder> ("vasi"/"masterclass"/"certificati") or to FotoVasi ("fotovasi");
+  // a taken name gets -2, -3... Returns {ok, name} or {ok:false, error}.
+  async function uploadOne(target, f) {
+    const data = await shrink(f);
+    const stem = photoName(f.name);
+    let res = null;
+    for (let n = 1; n <= 6; n++) {
+      const name = `${stem}${n > 1 ? "-" + n : ""}.jpg`;
+      res = await post("upload", { tab: target, name, data });
+      if (res.ok) return { ok: true, name };
+      if (res.error !== "file_exists") break;
+    }
+    return { ok: false, error: res.error };
+  }
+  const upError = (e) => (e === "too_large" ? t("upErrBig") : e === "bad_image" ? t("upErrImage") : e === "github_not_configured" ? t("upErrConf") : e === "read_only" ? t("errReadOnly") : e === "github_busy" ? t("errBusy") : t("upErrGeneric"));
+
+  let photos = null; // {library:[{name,size}], vecchi:[{id,files,scheda}]}
+  async function getPhotos(force) {
+    if (photos && !force) return photos;
+    try {
+      const res = await fetch(`${CFG.api}?action=photos`, { headers: { Authorization: `Bearer ${sessionStorage.getItem(TOKEN_KEY)}` } });
+      if (res.status === 401) { logout("sessionEnd"); return null; }
+      const out = await res.json();
+      photos = res.ok ? out : { error: out.error || "failed" };
+    } catch (_) { photos = { error: "network" }; }
+    return photos;
+  }
+  const photoUrl = (path) => "/" + path.split("/").map(encodeURIComponent).join("/");
+  const tile = (path, name, box) => el("label", { class: "adm-tile" }, [box, el("img", { src: photoUrl(path), alt: "", loading: "lazy", class: "adm-thumb" }), el("small", { text: name })]);
+
+  // photo chooser inside the form: upload, or (vases) pick from Foto vasi / Vasi vecchi
   function photoPicker(k, input) {
     const wrap = el("small", { class: "adm-photo" });
     const file = el("input", { type: "file", accept: "image/jpeg,image/png,image/webp,image/*", hidden: "hidden" });
     const btn = el("button", { type: "button", class: "adm-btn", text: t("upPhoto") });
     const note = el("span", { class: "adm-photo-note", role: "status" });
+    const clearPick = () => { delete input.dataset.pick; };
+    input.addEventListener("input", () => { clearPick(); note.textContent = ""; });
     btn.addEventListener("click", () => file.click());
     file.addEventListener("change", async () => {
       const f = file.files && file.files[0];
       if (!f) return;
       btn.disabled = true; note.textContent = " " + t("upBusy");
       try {
-        const data = await shrink(f);
-        const stem = photoName(f.name);
-        let res = null;
-        for (let n = 1; n <= 6; n++) {
-          const name = `${stem}${n > 1 ? "-" + n : ""}.jpg`;
-          res = await post("upload", { tab: k, name, data });
-          if (res.ok) { input.value = name; break; }
-          if (res.error !== "file_exists") break;
-        }
-        note.textContent = " " + (res.ok ? t("upDone") : res.error === "too_large" ? t("upErrBig") : res.error === "bad_image" ? t("upErrImage") : res.error === "github_not_configured" ? t("upErrConf") : res.error === "read_only" ? t("errReadOnly") : t("upErrGeneric"));
+        const res = await uploadOne(k, f);
+        if (res.ok) { input.value = res.name; clearPick(); }
+        note.textContent = " " + (res.ok ? t("upDone") : upError(res.error));
       } catch (_) { note.textContent = " " + t("upErrImage"); }
       btn.disabled = false; file.value = "";
     });
-    wrap.appendChild(btn); wrap.appendChild(file); wrap.appendChild(note);
+    wrap.appendChild(btn); wrap.appendChild(file);
+    if (k === "vasi") {
+      [["fotovasi", "pickLib"], ["vecchi", "pickOld"]].forEach(([source, key]) => {
+        const b = el("button", { type: "button", class: "adm-btn", text: t(key) });
+        b.addEventListener("click", () => openPicker(source, (pick) => {
+          input.value = pick.file; input.dataset.pick = JSON.stringify(pick);
+          note.textContent = " " + t(source === "fotovasi" ? "chosenLib" : "chosenOld");
+        }));
+        wrap.appendChild(b);
+      });
+    }
+    wrap.appendChild(note);
     return wrap;
+  }
+
+  async function openPicker(source, done) {
+    const dlg = $("adm-picker"); dlg.textContent = "";
+    const box = el("div", { class: "adm-form" }, [el("h3", { text: t("pickTitle") }), el("p", { class: "adm-note", text: t(source === "fotovasi" ? "pickLibHelp" : "pickOldHelp") }), el("p", { class: "adm-empty", text: t("loadingShort") })]);
+    const close = el("button", { type: "button", class: "adm-btn", text: t("close") });
+    close.addEventListener("click", () => dlg.close());
+    dlg.appendChild(box); dlg.showModal();
+    const ph = await getPhotos(true);
+    box.lastChild.remove();
+    const choose = (pick) => { dlg.close(); done(pick); };
+    const grid = el("div", { class: "adm-grid" });
+    if (!ph || ph.error) box.appendChild(el("p", { class: "adm-error", text: t("upErrGeneric") }));
+    else if (source === "fotovasi") {
+      ph.library.forEach((f) => { const b = el("button", { type: "button", class: "adm-tile pick" }, [el("img", { src: photoUrl("FotoVasi/" + f.name), alt: "", loading: "lazy", class: "adm-thumb" }), el("small", { text: f.name })]); b.addEventListener("click", () => choose({ source, file: f.name })); grid.appendChild(b); });
+      box.appendChild(ph.library.length ? grid : el("p", { class: "adm-empty", text: t("pickNone") }));
+    } else {
+      ph.vecchi.forEach((v) => {
+        if (!v.files.length) return;
+        box.appendChild(el("h4", { text: v.id }));
+        const g = el("div", { class: "adm-grid" });
+        v.files.forEach((n) => { const b = el("button", { type: "button", class: "adm-tile pick" }, [el("img", { src: photoUrl(`VasiVecchi/${v.id}/${n}`), alt: "", loading: "lazy", class: "adm-thumb" }), el("small", { text: n })]); b.addEventListener("click", () => choose({ source, id: v.id, file: n })); g.appendChild(b); });
+        box.appendChild(g);
+      });
+      if (!ph.vecchi.some((v) => v.files.length)) box.appendChild(el("p", { class: "adm-empty", text: t("pickNone") }));
+    }
+    box.appendChild(el("div", { class: "adm-form-actions" }, [close]));
+  }
+
+  // page "Foto vasi": library of photos waiting for a future vase (several uploads at once, view, delete)
+  async function renderPhotosTab(p) {
+    p.appendChild(el("h3", { text: t("libTitle") }));
+    p.appendChild(el("p", { class: "adm-note", text: t("thumbNote") }));
+    const status = el("p", { class: "adm-note", role: "status" });
+    const holder = el("div");
+    if (data.canEdit) {
+      const file = el("input", { type: "file", accept: "image/jpeg,image/png,image/webp,image/*", multiple: "multiple", hidden: "hidden" });
+      const up = el("button", { type: "button", class: "adm-btn primary", text: t("libUpload") });
+      up.addEventListener("click", () => file.click());
+      file.addEventListener("change", async () => {
+        const list = [...(file.files || [])]; if (!list.length) return;
+        up.disabled = true; let fail = "";
+        for (let i = 0; i < list.length; i++) {
+          status.textContent = `${t("upBusy")} ${i + 1}/${list.length}`;
+          try { const r = await uploadOne("fotovasi", list[i]); if (!r.ok) fail = upError(r.error); } catch (_) { fail = t("upErrImage"); }
+        }
+        status.textContent = fail || t("upDone"); up.disabled = false; file.value = "";
+        await fill(true);
+      });
+      p.appendChild(el("div", { class: "adm-filters" }, [up, file]));
+    }
+    p.appendChild(status); p.appendChild(holder);
+    async function fill(force) {
+      holder.textContent = t("loadingShort");
+      const ph = await getPhotos(force);
+      holder.textContent = "";
+      if (!ph || ph.error) { holder.appendChild(el("p", { class: "adm-error", text: ph && ph.error === "github_not_configured" ? t("upErrConf") : t("upErrGeneric") })); return; }
+      if (!ph.library.length) { holder.appendChild(el("p", { class: "adm-empty", text: t("libEmpty") })); return; }
+      const boxes = [];
+      const grid = el("div", { class: "adm-grid" });
+      ph.library.forEach((f) => { const cb = el("input", { type: "checkbox" }); cb.dataset.name = f.name; boxes.push(cb); grid.appendChild(tile("FotoVasi/" + f.name, f.name, cb)); });
+      holder.appendChild(grid);
+      if (data.canEdit) {
+        const del = el("button", { type: "button", class: "adm-btn danger", text: t("libDelSel") });
+        del.addEventListener("click", async () => {
+          const names = boxes.filter((b) => b.checked).map((b) => b.dataset.name);
+          if (!names.length || !confirm(t("libConfirm"))) return;
+          del.disabled = true;
+          const r = await post("fotodelete", { files: names });
+          status.textContent = r.ok ? t("done") : r.error === "github_busy" ? t("errBusy") : t("delFailed");
+          await fill(true);
+        });
+        holder.appendChild(el("div", { class: "adm-filters" }, [del]));
+      }
+    }
+    await fill(false);
+  }
+
+  // page "Vasi vecchi": archive of deleted vases: card, copy photos to Foto vasi, delete for good
+  async function renderOldTab(p) {
+    p.appendChild(el("h3", { text: t("oldTitle") }));
+    p.appendChild(el("p", { class: "adm-note", text: t("thumbNote") }));
+    const status = el("p", { class: "adm-note", role: "status" });
+    const holder = el("div");
+    p.appendChild(status); p.appendChild(holder);
+    async function fill(force) {
+      holder.textContent = t("loadingShort");
+      const ph = await getPhotos(force);
+      holder.textContent = "";
+      if (!ph || ph.error) { holder.appendChild(el("p", { class: "adm-error", text: ph && ph.error === "github_not_configured" ? t("upErrConf") : t("upErrGeneric") })); return; }
+      if (!ph.vecchi.length) { holder.appendChild(el("p", { class: "adm-empty", text: t("oldEmpty") })); return; }
+      ph.vecchi.forEach((v) => {
+        const boxes = [];
+        const grid = el("div", { class: "adm-grid" });
+        v.files.forEach((n) => { const cb = el("input", { type: "checkbox" }); cb.dataset.name = n; boxes.push(cb); grid.appendChild(tile(`VasiVecchi/${v.id}/${n}`, n, cb)); });
+        const bar = el("div", { class: "adm-filters" }, [el("h4", { text: v.id })]);
+        const card = el("button", { type: "button", class: "adm-btn", text: t("oldCard") });
+        card.addEventListener("click", () => openCard(v.id));
+        bar.appendChild(card);
+        if (data.canEdit) {
+          const copy = el("button", { type: "button", class: "adm-btn", text: t("oldCopy") });
+          copy.addEventListener("click", async () => {
+            const names = boxes.filter((b) => b.checked).map((b) => b.dataset.name);
+            if (!names.length) { status.textContent = t("oldPick"); return; }
+            copy.disabled = true;
+            const r = await post("vecchicopy", { id: v.id, files: names });
+            copy.disabled = false;
+            if (r.ok) photos = null;
+            status.textContent = r.ok ? t("copied") : r.error === "github_busy" ? t("errBusy") : t("delFailed");
+          });
+          const del = el("button", { type: "button", class: "adm-btn danger", text: t("oldDel") });
+          del.addEventListener("click", async () => {
+            if (!confirm(t("oldConfirm"))) return;
+            del.disabled = true;
+            const r = await post("vecchidelete", { id: v.id });
+            status.textContent = r.ok ? t("done") : r.error === "github_busy" ? t("errBusy") : t("delFailed");
+            await fill(true);
+          });
+          bar.appendChild(copy); bar.appendChild(del);
+        }
+        holder.appendChild(bar); holder.appendChild(grid);
+      });
+    }
+    await fill(true);
+  }
+
+  async function openCard(id) {
+    const dlg = $("adm-picker"); dlg.textContent = "";
+    const box = el("div", { class: "adm-form" }, [el("h3", { text: `${t("oldCard")} ${id}` })]);
+    const close = el("button", { type: "button", class: "adm-btn", text: t("close") });
+    close.addEventListener("click", () => dlg.close());
+    let card = null;
+    try { const r = await fetch(photoUrl(`VasiVecchi/${id}/scheda.json`), { cache: "no-store" }); if (r.ok) card = await r.json(); } catch (_) { /* card not published yet */ }
+    if (!card || typeof card !== "object") box.appendChild(el("p", { class: "adm-empty", text: t("oldNoCard") }));
+    else {
+      const dl = el("dl", { class: "adm-card-dl" });
+      Object.entries(card.fields || {}).forEach(([k, v]) => { if (k === "price_new" || k === "price_old" || v === "" || v === null || v === undefined) return; dl.appendChild(el("dt", { text: label(k, lang) })); dl.appendChild(el("dd", { text: String(v) })); });
+      if (card.deleted_at) { dl.appendChild(el("dt", { text: "deleted_at" })); dl.appendChild(el("dd", { text: `${String(card.deleted_at).slice(0, 10)} · ${card.deleted_by || ""}` })); }
+      box.appendChild(dl);
+    }
+    box.appendChild(el("div", { class: "adm-form-actions" }, [close]));
+    dlg.appendChild(box); dlg.showModal();
   }
 
   function openForm(k, row) {
@@ -357,6 +549,13 @@
     form.addEventListener("submit", async (e) => {
       e.preventDefault();
       msg.hidden = true; save.disabled = true; save.textContent = t("saving");
+      const picked = Object.entries(inputs).filter(([, inp]) => inp.dataset && inp.dataset.pick);
+      if (picked.length) { // photos chosen from Foto vasi (moved) or Vasi vecchi (copied): done now, the names may get a suffix
+        const r = await post("usephoto", { items: picked.map(([, inp]) => JSON.parse(inp.dataset.pick)) });
+        if (!r.ok) { msg.textContent = r.error === "github_busy" ? t("errBusy") : t("upErrGeneric"); msg.hidden = false; save.disabled = false; save.textContent = t("save"); return; }
+        picked.forEach(([, inp], n) => { inp.value = r.names[n]; delete inp.dataset.pick; });
+        photos = null;
+      }
       const fields = {};
       Object.entries(inputs).forEach(([f, inp]) => { const v = inp.value.trim(); if (creating ? v !== "" : v !== String(row[f] || "")) fields[f] = v; });
       if (!Object.keys(fields).length) { dlg.close(); return; }
@@ -432,13 +631,15 @@
     $("adm-logout").textContent = t("logout");
     if (!data) return;
     $("adm-user").textContent = `${data.user.email} · ${t("role")[data.user.role] || data.user.role}`;
-    const tabs = [["revenue", t("tabRevenue")], ["offers", t("tabOffers")], ["std", t("tabStd")], ["orders", t("tabOrders")], ["certs", t("tabCerts")]];
+    const tabs = [["revenue", t("tabRevenue")], ["vasi", t("types").vasi], ["masterclass", t("types").masterclass], ["certificati", t("types").certificati], ["std", t("tabStd")], ["orders", t("tabOrders")], ["certs", t("tabCerts")], ["photos", t("tabPhotos")], ["old", t("tabOld")]];
     const nav = $("adm-tabs"); nav.textContent = "";
     tabs.forEach(([k, name]) => { const b = el("button", { type: "button", class: k === tab ? "on" : "", text: name }); b.addEventListener("click", () => { tab = k; render(); }); nav.appendChild(b); });
     const p = $("adm-panel"); p.textContent = "";
     const o = data.orders;
     if (tab === "revenue") renderRevenue(p);
-    else if (tab === "offers") renderOffers(p);
+    else if (tab === "vasi" || tab === "masterclass" || tab === "certificati") renderOffers(p, tab);
+    else if (tab === "photos") renderPhotosTab(p);
+    else if (tab === "old") renderOldTab(p);
     else if (tab === "std") renderStdTab(p);
     else if (tab === "orders") {
       if (!o) { p.appendChild(el("p", { class: "adm-empty", text: t("noOrders") })); return; }
