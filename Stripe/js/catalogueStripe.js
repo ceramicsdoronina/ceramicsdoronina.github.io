@@ -100,11 +100,13 @@
       const long  = textOrFallback(vase, "long", lang);
 
       const sold = CD.util.isSoldFlag(vase.venduto) || CD.util.isSoldOverride(productId);
-      const priceOldStr = vase.price_old && vase.price_old !== "-" ? vase.price_old : null;
+      const priceOldRaw = vase.price_old && vase.price_old !== "-" ? vase.price_old : null;
       const priceNewStr = vase.price_new && vase.price_new !== "-" ? vase.price_new : null;
 
       const newCents = CD.money.cellToCents(vase, "price_new");
       const oldCents = CD.money.cellToCents(vase, "price_old");
+      // old price equal to (or below) the new one: no discount, only the new price is shown
+      const priceOldStr = priceOldRaw && !(oldCents && newCents && oldCents <= newCents) && !(priceNewStr && String(priceOldRaw).trim() === String(priceNewStr).trim()) ? priceOldRaw : null;
       const priceCents = sold ? null : newCents;
       CD.util.warnBadPrice("CATALOGUE", productId, vase, "price_new", newCents, sold);
       CD.util.warnBadPrice("CATALOGUE", productId, vase, "price_old", oldCents, sold);
