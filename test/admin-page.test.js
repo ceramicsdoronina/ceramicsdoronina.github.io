@@ -42,3 +42,9 @@ test("admin page: separate pages per offer kind, Foto vasi and Vasi vecchi pages
   assert.match(html, /id="adm-picker"/);
   assert.doesNotMatch(src, /innerHTML/);
 });
+
+test("admin page: vases have a Duplica button that calls duplicate and opens the new vase in the form with a hint", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "admin.js"), "utf8");
+  assert.match(src, /post\("duplicate", \{ tab: k, id: r\.id \}\)/);
+  assert.match(src, /openForm\(k, made, t\("dupHint"\)/);
+});

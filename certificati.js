@@ -52,6 +52,8 @@
 
   // Tipo di carta (testi della finestra Dettagli) per id; gli altri id usano il testo lungo del foglio.
   const KIND_BY_ID = { "gc-50": "Group", "gc-150": "Single", "gc-200": "Pair", "gc-test": "Single" };
+  // "gc-50-1", "gc-50-2"... (numbered copies made in the admin area) are the same kind of card as "gc-50"
+  const kindOf = (id) => KIND_BY_ID[id] || KIND_BY_ID[String(id).replace(/^(gc-(?:50|150|200|test))-[1-9]\d{0,2}$/, "$1")];
 
   function richBody(kind, lang, amount, pidAttr, canBuy) {
     const esc = CD.util.escapeHtml;
@@ -202,7 +204,7 @@
       if (!p) return;
       const productId = p.id;
       registered++;
-      if (KIND_BY_ID[productId]) buyCards[productId] = { id: productId, p, kind: KIND_BY_ID[productId], name: pickLangField(gc, "name", lang, "it"), img: safeImg(gc.img1) };
+      if (kindOf(productId)) buyCards[productId] = { id: productId, p, kind: kindOf(productId), name: pickLangField(gc, "name", lang, "it"), img: safeImg(gc.img1) };
 
       const name = pickLangField(gc, "name", lang, "it");
       const shortText = pickLangField(gc, "short", lang, "it");
@@ -238,7 +240,7 @@
           <div class="card-actions">
             ${
               canBuy
-                ? `<button class="card-btn primary" type="button" ${KIND_BY_ID[productId] ? "data-gc-buy" : "data-add-to-cart"}="${pidAttr}">${esc(buyLabel)}</button>`
+                ? `<button class="card-btn primary" type="button" ${kindOf(productId) ? "data-gc-buy" : "data-add-to-cart"}="${pidAttr}">${esc(buyLabel)}</button>`
                 : `<a class="card-btn primary" href="${mailtoHref}" data-i18n="giftcards.buy">${esc(buyLabel)}</a>`
             }
             <button class="card-btn secondary" data-modal-target="gc-modal-${pidAttr}" data-i18n="giftcards.details">${esc(detailsLabel)}</button>
@@ -253,7 +255,7 @@
       const modal = document.createElement("div");
       modal.className = "modal";
       modal.id = `gc-modal-${productId}`;
-      const kind = KIND_BY_ID[productId];
+      const kind = kindOf(productId);
       modal.innerHTML = kind ? `
         <div class="modal-dialog std-dialog info-dialog gc-dialog">
           <div class="modal-header">
