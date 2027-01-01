@@ -26,7 +26,7 @@
       newTitle: "Nuova offerta", editTitle: "Modifica offerta", idLabel: "Codice (ID)", idHelp: "Non modificabile dopo la creazione.",
       confirmHide: "Nascondere questa offerta dal sito? Si puo' rimostrare in qualsiasi momento.",
       errValue: "Valore non valido", errExists: "Esiste gia' un'offerta con questo codice.", errId: "Codice non valido (es. v12, mc5, gc-10).", errGeneric: "Salvataggio non riuscito. Riprova.", errReadOnly: "Il tuo accesso e' in sola lettura.",
-      sitePropagation: "Le modifiche compaiono sul sito entro pochi minuti.", photoNote: "Le foto vanno caricate a parte nella cartella del sito; qui si scrive solo il nome del file." },
+      sitePropagation: "Le modifiche compaiono sul sito entro pochi minuti.", photoNote: "Le foto si caricano con il pulsante \"Carica foto\" accanto a ogni campo foto.", upPhoto: "Carica foto", upBusy: "Caricamento…", upDone: "Foto caricata: compare sul sito entro 1-2 minuti.", upErrBig: "Foto troppo grande.", upErrImage: "Formato non valido: usa una foto JPG, PNG o WebP.", upErrConf: "Caricamento non attivo: manca la configurazione GitHub.", upErrGeneric: "Caricamento non riuscito. Riprova." },
     en: { title: "Administration", loginTitle: "Restricted access", loginText: "Sign in with your authorised Google account.", logout: "Sign out", loading: "Loading…",
       stdEditNote: "Here you can exclude dates (holidays, events) or reactivate them. It writes to the DateNoWorkshop tab of the sheet. Existing bookings are not cancelled.", stdRange: "Exclude or reactivate a range of dates", from: "From", to: "To", exclude: "Exclude", reactivate: "Reactivate", excluded: "Excluded", bookable: "Bookable", errRange: "Invalid range (120 days at most).", rangeDone: "Done. The page refreshes.", day: "Day", status: "Status", handSeats: "Hand-building seats", wheelSeats: "Wheel seats",
       chartTrend: "Trend (bar chart)", chartType: "By type of purchase (pie)", chartCountry: "By origin (pie)", other: "Other", chartHint: "Tap a bar to see that period.",
@@ -44,7 +44,7 @@
       newTitle: "New offer", editTitle: "Edit offer", idLabel: "Code (ID)", idHelp: "Cannot be changed after creation.",
       confirmHide: "Hide this offer from the site? You can show it again at any time.",
       errValue: "Invalid value", errExists: "An offer with this code already exists.", errId: "Invalid code (e.g. v12, mc5, gc-10).", errGeneric: "Could not save. Please retry.", errReadOnly: "Your access is read-only.",
-      sitePropagation: "Changes appear on the site within a few minutes.", photoNote: "Photos are uploaded separately to the site folder; here you only write the file name." },
+      sitePropagation: "Changes appear on the site within a few minutes.", photoNote: "Photos are uploaded with the \"Upload photo\" button next to each photo field.", upPhoto: "Upload photo", upBusy: "Uploading…", upDone: "Photo uploaded: it shows on the site within 1-2 minutes.", upErrBig: "Photo too large.", upErrImage: "Invalid format: use a JPG, PNG or WebP photo.", upErrConf: "Upload is off: the GitHub setup is missing.", upErrGeneric: "Upload failed. Please retry." },
     ru: { title: "Администрирование", loginTitle: "Закрытый доступ", loginText: "Войдите через авторизованный аккаунт Google.", logout: "Выйти", loading: "Загрузка…",
       stdEditNote: "Здесь можно исключить даты (отпуск, события) или вернуть их. Изменения записываются во вкладку DateNoWorkshop таблицы. Уже сделанные бронирования не отменяются.", stdRange: "Исключить или вернуть диапазон дат", from: "С", to: "По", exclude: "Исключить", reactivate: "Вернуть", excluded: "Исключена", bookable: "Доступна", errRange: "Неверный диапазон (не более 120 дней).", rangeDone: "Готово. Страница обновляется.", day: "День", status: "Статус", handSeats: "Места: лепка", wheelSeats: "Места: круг",
       chartTrend: "Динамика (столбчатая диаграмма)", chartType: "По типу покупки (круговая)", chartCountry: "По происхождению (круговая)", other: "Другие", chartHint: "Нажмите на столбец, чтобы увидеть этот период.",
@@ -62,7 +62,7 @@
       newTitle: "Новое предложение", editTitle: "Изменить предложение", idLabel: "Код (ID)", idHelp: "Нельзя изменить после создания.",
       confirmHide: "Скрыть это предложение с сайта? Его можно снова показать в любой момент.",
       errValue: "Недопустимое значение", errExists: "Предложение с таким кодом уже существует.", errId: "Недопустимый код (например v12, mc5, gc-10).", errGeneric: "Не удалось сохранить. Повторите попытку.", errReadOnly: "У вас доступ только для просмотра.",
-      sitePropagation: "Изменения появятся на сайте через несколько минут.", photoNote: "Фото загружаются отдельно в папку сайта; здесь указывается только имя файла." },
+      sitePropagation: "Изменения появятся на сайте через несколько минут.", photoNote: "Фото загружаются кнопкой «Загрузить фото» рядом с каждым полем фото.", upPhoto: "Загрузить фото", upBusy: "Загрузка…", upDone: "Фото загружено: появится на сайте через 1-2 минуты.", upErrBig: "Фото слишком большое.", upErrImage: "Неверный формат: используйте фото JPG, PNG или WebP.", upErrConf: "Загрузка отключена: не настроен GitHub.", upErrGeneric: "Не удалось загрузить. Повторите попытку." },
   };
 
   // ---------- nomi delle colonne (comprensibili in ogni lingua) ----------
@@ -287,6 +287,47 @@
     return pre + (k === "certificati" ? "new" + (nums.length + 1) : (nums.length ? Math.max(...nums) : 0) + 1);
   }
 
+  // ---------- foto: ridimensionate nel browser e caricate su GitHub dalla funzione ----------
+  function photoName(orig) {
+    const base = orig.replace(/\.[^.]*$/, "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/[^A-Za-z0-9_-]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
+    return base || "foto";
+  }
+  async function shrink(file) {
+    const bmp = await createImageBitmap(file);
+    const k = Math.min(1, 1600 / Math.max(bmp.width, bmp.height));
+    const cv = document.createElement("canvas"); cv.width = Math.round(bmp.width * k); cv.height = Math.round(bmp.height * k);
+    const ctx = cv.getContext("2d"); ctx.fillStyle = "#fff"; ctx.fillRect(0, 0, cv.width, cv.height); ctx.drawImage(bmp, 0, 0, cv.width, cv.height);
+    const blob = await new Promise((ok) => cv.toBlob(ok, "image/jpeg", 0.85));
+    return new Promise((ok, ko) => { const r = new FileReader(); r.onload = () => ok(String(r.result).split(",")[1] || ""); r.onerror = ko; r.readAsDataURL(blob); });
+  }
+  function photoPicker(k, input) {
+    const wrap = el("small", { class: "adm-photo" });
+    const file = el("input", { type: "file", accept: "image/jpeg,image/png,image/webp,image/*", hidden: "hidden" });
+    const btn = el("button", { type: "button", class: "adm-btn", text: t("upPhoto") });
+    const note = el("span", { class: "adm-photo-note", role: "status" });
+    btn.addEventListener("click", () => file.click());
+    file.addEventListener("change", async () => {
+      const f = file.files && file.files[0];
+      if (!f) return;
+      btn.disabled = true; note.textContent = " " + t("upBusy");
+      try {
+        const data = await shrink(f);
+        const stem = photoName(f.name);
+        let res = null;
+        for (let n = 1; n <= 6; n++) {
+          const name = `${stem}${n > 1 ? "-" + n : ""}.jpg`;
+          res = await post("upload", { tab: k, name, data });
+          if (res.ok) { input.value = name; break; }
+          if (res.error !== "file_exists") break;
+        }
+        note.textContent = " " + (res.ok ? t("upDone") : res.error === "too_large" ? t("upErrBig") : res.error === "bad_image" ? t("upErrImage") : res.error === "github_not_configured" ? t("upErrConf") : res.error === "read_only" ? t("errReadOnly") : t("upErrGeneric"));
+      } catch (_) { note.textContent = " " + t("upErrImage"); }
+      btn.disabled = false; file.value = "";
+    });
+    wrap.appendChild(btn); wrap.appendChild(file); wrap.appendChild(note);
+    return wrap;
+  }
+
   function openForm(k, row) {
     const creating = !row;
     const dlg = $("adm-dialog"); dlg.textContent = "";
@@ -302,7 +343,9 @@
       else inp = el("input", { type: "text", name: f, maxlength: "300", ...(type === "money" || type === "int" ? { inputmode: "decimal" } : {}) });
       inp.value = creating ? "" : (row[f] || "");
       inputs[f] = inp;
-      form.appendChild(el("label", { class: "adm-field" }, [el("span", { text: label(f, lang) }), inp]));
+      const kids = [el("span", { text: label(f, lang) }), inp];
+      if (/^img\d$/.test(f)) kids.push(photoPicker(k, inp));
+      form.appendChild(el("label", { class: "adm-field" }, kids));
     });
     const msg = el("p", { class: "adm-error", role: "alert", hidden: "hidden" });
     const actions = el("div", { class: "adm-form-actions" });

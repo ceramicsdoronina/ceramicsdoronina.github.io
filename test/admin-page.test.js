@@ -22,3 +22,11 @@ test("admin page: the three languages have the same keys", () => {
   assert.equal(keys(parts[0]), keys(parts[1]));
   assert.equal(keys(parts[1]), keys(parts[2]));
 });
+
+test("admin page: each photo field has an upload button that shrinks the image and posts it to the upload action", () => {
+  const src = fs.readFileSync(path.join(__dirname, "..", "admin.js"), "utf8");
+  assert.match(src, /\/\^img\\d\$\/\.test\(f\)/);
+  assert.match(src, /post\("upload", \{ tab: k, name, data \}\)/);
+  assert.match(src, /createImageBitmap/);
+  assert.match(src, /1600/);
+});
